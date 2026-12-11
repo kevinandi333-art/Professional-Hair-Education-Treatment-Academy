@@ -257,42 +257,6 @@ footer {
 <div class="result" id="diagnosisResult">Hasil analisis akan muncul di sini.</div>
 </section>
 
-<section id="calculator">
-<h2>05. Business Calculator</h2>
-<p class="muted">Estimasi biaya jasa berdasarkan konsumsi produk aktual.</p>
-<label>Kebutuhan produk (gram)</label>
-<input type="number" id="grams" value="50" min="0">
-<label>Harga produk per 1000 gram (Rp)</label>
-<input type="number" id="price" value="300000" min="0">
-<label>Biaya jasa (Rp)</label>
-<input type="number" id="service" value="150000" min="0">
-<label>Biaya operasional (Rp)</label>
-<input type="number" id="operational" value="20000" min="0">
-<button class="btn" onclick="calculate()">Hitung Biaya</button>
-<div class="result" id="calcResult">Hasil perhitungan akan muncul di sini.</div>
-</section>
-
-<section id="database">
-<h2>06. Product Database</h2>
-<p class="muted">Simpan data produk berdasarkan informasi label dan dokumen produsen. Data tersimpan di browser perangkat ini.</p>
-<label>Nama produk</label>
-<input id="productName" placeholder="Nama produk">
-<label>Merek</label>
-<input id="brand" placeholder="Merek produk">
-<label>Kategori treatment</label>
-<select id="category">
-<option>Keratin Treatment</option><option>Hair Botox</option>
-<option>Protein Treatment</option><option>Brazilian Smoothing</option>
-<option>Chemical Straightening</option><option>Other</option>
-</select>
-<label>Ingredients (INCI)</label>
-<textarea id="inci" placeholder="Masukkan ingredients sesuai label"></textarea>
-<label>Petunjuk produsen dan informasi keamanan</label>
-<textarea id="instructions" placeholder="Masukkan petunjuk penggunaan, waktu proses, suhu dan peringatan sesuai dokumen resmi"></textarea>
-<button class="btn" onclick="saveProduct()">Simpan Produk</button>
-<div id="productList"></div>
-</section>
-
 <section id="safety">
 <h2>07. Chemical Safety</h2>
 <div class="tile">
