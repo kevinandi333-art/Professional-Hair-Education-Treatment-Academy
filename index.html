@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,152 +6,195 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
 <title>PZ CUT PROFESSIONAL HAIR ACADEMY</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f5f4;color:#20252e;font-family:Arial,sans-serif;line-height:1.6}
-header{background:#111827;color:white;padding:25px 18px}
-header small{color:#d6b779;letter-spacing:2px}
-header h1{font-size:25px;line-height:1.3;margin:12px 0}
+
+body{
+  margin:0;
+  background:#f3f4f6;
+  color:#20252e;
+  font-family:Arial,sans-serif;
+  line-height:1.6;
+}
+
+header{
+  background:linear-gradient(135deg,#111827,#263449);
+  color:white;
+  padding:40px 22px;
+}
+
+header small{
+  color:#d6b779;
+  letter-spacing:2px;
+}
+
+header h1{
+  font-size:clamp(28px,6vw,42px);
+  letter-spacing:1px;
+  line-height:1.25;
+}
+
 header p{color:#d1d5db;font-size:13px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white;position:sticky;top:0;z-index:5}
-nav a{white-space:nowrap;text-decoration:none;color:#333;padding:9px 13px;border-radius:8px;background:#f3f4f6;font-size:13px}
-main{max-width:850px;margin:auto;padding:16px}
-.hero{background:#1f2937;color:white;padding:25px;border-radius:14px;margin-bottom:20px}
-.hero span{color:#d6b779;font-size:12px;letter-spacing:2px}
-.hero h2{font-size:26px;line-height:1.3}
+
+nav{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:14px 12px;
+  background:white;
+  position:sticky;
+  top:0;
+  z-index:5;
+  box-shadow:0 4px 15px rgba(0,0,0,.06);
+  scrollbar-width:none;
+}
+
+nav a{
+  white-space:nowrap;
+  text-decoration:none;
+  color:#333;
+  padding:9px 13px;
+  border-radius:8px;
+  background:#f3f4f6;
+  border:1px solid #e5e7eb;
+  font-size:13px;
+  transition:.25s;
+}
+
+nav a:hover{
+  background:#111827;
+  color:#d8b56d;
+}
+
+main{
+  max-width:1050px;
+  margin:auto;
+  padding:22px;
+}
+
+.hero{
+  background:linear-gradient(135deg,#1f2937,#111827);
+  color:white;
+  border:1px solid #354052;
+  border-radius:24px;
+  padding:35px 28px;
+  margin-bottom:20px;
+  box-shadow:0 12px 30px rgba(0,0,0,.12);
+}
+
+.hero span{
+  color:#d6b779;
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+.hero h2{
+  font-size:clamp(26px,5vw,38px);
+  line-height:1.3;
+}
+
 .hero p{color:#d1d5db}
-.btn{background:#b9985c;color:white;border:0;padding:12px 17px;border-radius:8px;cursor:pointer;font-weight:bold}
-section{background:white;padding:19px;border-radius:13px;margin-bottom:17px;scroll-margin-top:75px}
+
+.btn{
+  background:linear-gradient(135deg,#d8b56d,#a98748);
+  color:#111827;
+  border:0;
+  padding:14px 22px;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:.2s;
+}
+
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 5px 15px rgba(0,0,0,.12);
+}
+
+section{
+  background:white;
+  border:1px solid #e5e7eb;
+  border-radius:20px;
+  padding:25px;
+  margin-bottom:22px;
+  box-shadow:0 5px 20px rgba(0,0,0,.04);
+  scroll-margin-top:75px;
+}
+
 h2{font-size:21px}
 h3{font-size:17px;margin-bottom:5px}
-.muted{color:#687080;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
-.tile{background:#f5f5f4;border:1px solid #e5e7eb;padding:13px;border-radius:10px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 14px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;background:white}
-label{font-size:13px;font-weight:bold}
-.result{background:#f4eee2;border-radius:10px;padding:14px;margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
-footer{text-align:center;padding:30px;background:#111827;color:#ddd;font-size:12px}
 
-/* PZ CUT PREMIUM DESIGN UPGRADE */
-
-body {
-  background: #f3f4f6;
-  color: #20252e;
-  font-family: Arial, sans-serif;
+.muted{
+  color:#687080;
+  font-size:13px;
 }
 
-header {
-  background: linear-gradient(135deg, #111827, #263449);
-  padding: 40px 22px;
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:11px;
 }
 
-header h1 {
-  font-size: clamp(28px, 6vw, 42px);
-  letter-spacing: 1px;
-  line-height: 1.25;
+.tile{
+  background:#f5f5f4;
+  border:1px solid #e5e7eb;
+  padding:13px;
+  border-radius:14px;
+  transition:.2s;
 }
 
-nav {
-  box-shadow: 0 4px 15px rgba(0,0,0,.06);
-  padding: 14px 12px;
-  scrollbar-width: none;
+.tile:hover{
+  border-color:#c5a15e;
+  transform:translateY(-3px);
 }
 
-nav a {
-  border: 1px solid #e5e7eb;
-  transition: .25s;
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  margin:6px 0 14px;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  font-size:15px;
+  background:white;
 }
 
-nav a:hover {
-  background: #111827;
-  color: #d8b56d;
+input:focus,select:focus,textarea:focus{
+  outline:2px solid #c5a15e;
+  border-color:#c5a15e;
 }
 
-main {
-  max-width: 1050px;
-  padding: 22px;
+label{
+  font-size:13px;
+  font-weight:bold;
 }
 
-.hero {
-  background: linear-gradient(135deg, #1f2937, #111827);
-  border: 1px solid #354052;
-  border-radius: 24px;
-  padding: 35px 28px;
-  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+.result{
+  background:#f4eee2;
+  border:1px solid #e6d6b8;
+  border-radius:14px;
+  padding:14px;
+  margin-top:12px;
+  line-height:1.8;
 }
 
-.hero h2 {
-  font-size: clamp(26px, 5vw, 38px);
+footer{
+  text-align:center;
+  background:linear-gradient(135deg,#111827,#263449);
+  color:#ddd;
+  padding:40px 20px;
+  font-size:12px;
 }
 
-section {
-  border: 1px solid #e5e7eb;
-  border-radius: 20px;
-  padding: 25px;
-  margin-bottom: 22px;
-  box-shadow: 0 5px 20px rgba(0,0,0,.04);
-}
-
-.tile {
-  border-radius: 14px;
-  transition: .2s;
-}
-
-.tile:hover {
-  border-color: #c5a15e;
-  transform: translateY(-3px);
-}
-
-.btn {
-  background: linear-gradient(135deg, #d8b56d, #a98748);
-  color: #111827;
-  border-radius: 12px;
-  padding: 14px 22px;
-  transition: .2s;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0,0,0,.12);
-}
-
-input:focus, select:focus, textarea:focus {
-  outline: 2px solid #c5a15e;
-  border-color: #c5a15e;
-}
-
-.result {
-  border: 1px solid #e6d6b8;
-  border-radius: 14px;
-  line-height: 1.8;
-}
-
-footer {
-  background: linear-gradient(135deg, #111827, #263449);
-  padding: 40px 20px;
-}
-
-@media(max-width:600px) {
-  main {
-    padding: 13px;
-  }
-
-  section {
-    padding: 19px;
-  }
-
-  .hero {
-    padding: 27px 21px;
-  }
-
-  .grid {
-    grid-template-columns: 1fr 1fr;
-  }
+@media(max-width:600px){
+  main{padding:13px}
+  section{padding:19px}
+  .hero{padding:27px 21px}
+  .grid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -171,16 +213,20 @@ footer {
 </nav>
 
 <main>
+
 <div class="hero" id="home">
 <span>PROFESSIONAL EDUCATION</span>
 <h2>Master The Science Behind Beautiful Hair.</h2>
 <p>Belajar struktur rambut, kimia keratin, bahan aktif, diagnosis dan teknik treatment secara bertahap.</p>
-<button class="btn" onclick="document.getElementById('fundamental').scrollIntoView()">Mulai Belajar</button>
+<button class="btn" onclick="document.getElementById('fundamental').scrollIntoView()">
+Mulai Belajar
+</button>
 </div>
 
 <section id="fundamental">
 <h2>01. Hair Fundamentals</h2>
 <p class="muted">Memahami struktur dan karakteristik rambut sebelum melakukan treatment.</p>
+
 <div class="grid">
 <div class="tile"><h3>Cuticle</h3><p>Lapisan terluar rambut. Tersusun dari sel-sel seperti sisik yang saling bertumpuk.</p></div>
 <div class="tile"><h3>Cortex</h3><p>Bagian utama batang rambut. Mengandung keratin dan pigmen melanin.</p></div>
@@ -199,14 +245,19 @@ footer {
 
 <section id="keratin">
 <h2>02. Keratin Science</h2>
+
 <h3>Apa itu keratin?</h3>
 <p>Keratin adalah protein struktural berserat yang menjadi komponen utama batang rambut. Struktur rambut terutama terdiri dari protein keratin.</p>
+
 <h3>Keratin alami vs keratin produk</h3>
 <p>Keratin alami merupakan bagian dari struktur rambut. Keratin dalam kosmetik biasanya berupa protein terhidrolisis atau turunannya yang digunakan sebagai bahan conditioning.</p>
+
 <h3>Hydrolyzed Keratin</h3>
 <p>Protein keratin yang dipecah menjadi fragmen lebih kecil agar lebih mudah digunakan dalam formulasi kosmetik.</p>
+
 <h3>Apakah keratin memperbaiki rambut permanen?</h3>
 <p>Tidak. Produk kosmetik dapat membantu memperbaiki tampilan, kelembutan dan kondisi permukaan rambut, tetapi tidak mengembalikan struktur rambut yang rusak secara permanen.</p>
+
 <h3>Perbedaan treatment</h3>
 <div class="grid">
 <div class="tile"><b>Conditioning</b><p>Memberikan kelembutan dan mengurangi gesekan.</p></div>
@@ -226,58 +277,102 @@ footer {
 <section id="diagnosis">
 <h2>04. Hair Diagnosis</h2>
 <p class="muted">Penilaian kosmetik awal. Bukan diagnosis medis atau izin otomatis melakukan proses kimia.</p>
+
 <label>Level rambut (1–10)</label>
 <select id="level">
 <option value="1">Level 1 - Hitam</option>
-<option value="2">Level 2</option><option value="3">Level 3</option>
-<option value="4">Level 4</option><option value="5">Level 5</option>
-<option value="6">Level 6</option><option value="7">Level 7</option>
-<option value="8">Level 8</option><option value="9">Level 9</option>
+<option value="2">Level 2</option>
+<option value="3">Level 3</option>
+<option value="4">Level 4</option>
+<option value="5">Level 5</option>
+<option value="6">Level 6</option>
+<option value="7">Level 7</option>
+<option value="8">Level 8</option>
+<option value="9">Level 9</option>
 <option value="10">Level 10 - Sangat terang</option>
 </select>
+
 <label>Riwayat rambut</label>
 <select id="history">
-<option>Natural</option><option>Pernah diwarnai</option>
-<option>Pernah bleaching</option><option>Pernah smoothing / rebonding</option>
+<option>Natural</option>
+<option>Pernah diwarnai</option>
+<option>Pernah bleaching</option>
+<option>Pernah smoothing / rebonding</option>
 <option>Beberapa proses kimia</option>
 </select>
+
 <label>Porositas</label>
-<select id="porosity"><option>Rendah</option><option>Sedang</option><option>Tinggi</option></select>
+<select id="porosity">
+<option>Rendah</option>
+<option>Sedang</option>
+<option>Tinggi</option>
+</select>
+
 <label>Elastisitas</label>
-<select id="elasticity"><option>Normal</option><option>Lemah</option><option>Rapuh</option></select>
+<select id="elasticity">
+<option>Normal</option>
+<option>Lemah</option>
+<option>Rapuh</option>
+</select>
+
 <label>Ketebalan</label>
-<select id="thickness"><option>Tipis</option><option>Sedang</option><option>Tebal</option></select>
+<select id="thickness">
+<option>Tipis</option>
+<option>Sedang</option>
+<option>Tebal</option>
+</select>
+
 <label>Tingkat kerusakan</label>
-<select id="damage"><option>Rendah</option><option>Sedang</option><option>Tinggi</option></select>
+<select id="damage">
+<option>Rendah</option>
+<option>Sedang</option>
+<option>Tinggi</option>
+</select>
+
 <label>Tekstur rambut</label>
-<select id="texture"><option>Lurus</option><option>Bergelombang</option><option>Keriting</option><option>Sangat keriting</option></select>
+<select id="texture">
+<option>Lurus</option>
+<option>Bergelombang</option>
+<option>Keriting</option>
+<option>Sangat keriting</option>
+</select>
+
 <button class="btn" onclick="diagnose()">Analisis Rambut</button>
 <div class="result" id="diagnosisResult">Hasil analisis akan muncul di sini.</div>
+</section>
 
 <section id="safety">
-<h2>07. Chemical Safety</h2>
+<h2>06. Chemical Safety</h2>
+
 <div class="tile">
 <h3>Formaldehyde / Formalin</h3>
 <p>Dapat menimbulkan iritasi mata, kulit dan saluran pernapasan. Paparan inhalasi harus dihindari.</p>
+
 <h3>Methylene Glycol</h3>
 <p>Bentuk terhidrasi formaldehyde yang dapat melepaskan formaldehyde dalam kondisi tertentu.</p>
+
 <h3>Glyoxylic Acid</h3>
 <p>Bahan yang digunakan dalam sebagian sistem smoothing asam. Dapat menimbulkan risiko iritasi dan risiko lain yang bergantung pada formulasi serta pemanasan.</p>
+
 <h3>Thioglycolates</h3>
 <p>Bahan pereduksi yang dapat memutus ikatan disulfida untuk mengubah bentuk rambut.</p>
+
 <h3>Cysteamine</h3>
 <p>Bahan pereduksi yang digunakan dalam beberapa sistem perubahan bentuk rambut.</p>
+
 <h3>Hydroxide Relaxers</h3>
 <p>Bahan pelurus kuat dengan mekanisme perubahan struktur kimia rambut yang berbeda dari sistem keratin conditioning.</p>
 </div>
+
 <p><b>Peringatan:</b> Label formaldehyde-free tidak otomatis berarti bebas risiko. Jangan memanaskan produk yang komposisi dan petunjuk keselamatannya tidak jelas. Gunakan ventilasi, APD, serta ikuti petunjuk resmi produsen.</p>
 </section>
 
 <section>
-<h2>08. Professional Reminder</h2>
+<h2>07. Professional Reminder</h2>
 <p>Setiap produk mempunyai formula, mekanisme, waktu proses dan ketentuan suhu yang berbeda. Selalu lakukan konsultasi, evaluasi rambut, strand test, pemeriksaan label dan instruksi produsen sebelum treatment.</p>
 <p class="muted">Materi ini merupakan pengantar pendidikan kosmetik, bukan pengganti pelatihan profesional, SDS, atau instruksi produsen.</p>
 </section>
+
 </main>
 
 <footer>
@@ -309,47 +404,48 @@ const ingredients=[
 ["Cysteamine","Bahan pereduksi dalam sistem perming atau straightening tertentu."],
 ["Sodium Hydroxide","Alkali kuat dalam sistem relaxer."]
 ];
+
 function searchIngredients(){
-let q=document.getElementById("searchIngredient").value.toLowerCase();
-document.getElementById("ingredientResults").innerHTML=ingredients.filter(x=>x[0].toLowerCase().includes(q)).map(x=>`<div class="tile"><b>${x[0]}</b><p>${x[1]}</p></div>`).join("")||"Bahan tidak ditemukan.";
+  let q=document.getElementById("searchIngredient").value.toLowerCase();
+
+  document.getElementById("ingredientResults").innerHTML=
+    ingredients
+    .filter(x=>x[0].toLowerCase().includes(q))
+    .map(x=>`<div class="tile"><b>${x[0]}</b><p>${x[1]}</p></div>`)
+    .join("")||"Bahan tidak ditemukan.";
 }
+
 searchIngredients();
 
 function diagnose(){
-let h=document.getElementById("history").value;
-let e=document.getElementById("elasticity").value;
-let p=document.getElementById("porosity").value;
-let d=document.getElementById("damage").value;
-let risk=(e==="Rapuh"||d==="Tinggi"||h==="Pernah bleaching"||h==="Beberapa proses kimia");
-let warning=risk?"PERLU KEHATI-HATIAN TINGGI. Jangan langsung melakukan proses kimia atau panas tinggi. Evaluasi lebih lanjut dan lakukan strand test.":"Tetap perlu pemeriksaan langsung dan strand test sebelum treatment.";
-document.getElementById("diagnosisResult").innerHTML=`<b>Profil rambut</b><br>Level: ${level.value}<br>Riwayat: ${h}<br>Porositas: ${p}<br>Elastisitas: ${e}<br>Ketebalan: ${thickness.value}<br>Kerusakan: ${d}<hr><b>Penilaian:</b><br>${warning}<br><br>Periksa kekuatan rambut, kondisi ujung, riwayat bahan kimia dan kompatibilitas produk.`;
-}
+  let h=document.getElementById("history").value;
+  let e=document.getElementById("elasticity").value;
+  let p=document.getElementById("porosity").value;
+  let d=document.getElementById("damage").value;
 
-function {
-let g=Number(grams.value),p=Number(price.value),s=Number(service.value),o=Number(operational.value);
-if(g<0||p<0||s<0||o<0){alert("Masukkan angka yang valid.");return}
-let material=g*p/1000,total=material+o+s;
-document.getElementById("calcResult").innerHTML=`Biaya produk: Rp ${material.toLocaleString("id-ID")}<br>Biaya operasional: Rp ${o.toLocaleString("id-ID")}<br>Biaya jasa: Rp ${s.toLocaleString("id-ID")}<hr><b>Total harga: Rp ${total.toLocaleString("id-ID")}</b><br>Estimasi keuntungan kotor: Rp ${s.toLocaleString("id-ID")}`;
-}
+  let risk=(
+    e==="Rapuh"||
+    d==="Tinggi"||
+    h==="Pernah bleaching"||
+    h==="Beberapa proses kimia"
+  );
 
-function {return JSON.parse(localStorage.getItem("pzProducts")||"[]")}
-function {
-let name=document.getElementById("productName").value.trim();
-if(!name){alert("Masukkan nama produk.");return}
-let products=getProducts();
-products.push({name,brand:document.getElementById("brand").value,category:document.getElementById("category").value,inci:document.getElementById("inci").value,instructions:document.getElementById("instructions").value});
-localStorage.setItem("pzProducts",JSON.stringify(products));
-showProducts();
-alert("Produk berhasil disimpan di perangkat ini.");
+  let warning=risk
+    ?"PERLU KEHATI-HATIAN TINGGI. Jangan langsung melakukan proses kimia atau panas tinggi. Evaluasi lebih lanjut dan lakukan strand test."
+    :"Tetap perlu pemeriksaan langsung dan strand test sebelum treatment.";
+
+  document.getElementById("diagnosisResult").innerHTML=
+    `<b>Profil rambut</b><br>
+    Level: ${document.getElementById("level").value}<br>
+    Riwayat: ${h}<br>
+    Porositas: ${p}<br>
+    Elastisitas: ${e}<br>
+    Ketebalan: ${document.getElementById("thickness").value}<br>
+    Kerusakan: ${d}<hr>
+    <b>Penilaian:</b><br>${warning}<br><br>
+    Periksa kekuatan rambut, kondisi ujung, riwayat bahan kimia dan kompatibilitas produk.`;
 }
-function {
-let products=getProducts();
-document.getElementById("productList").innerHTML="<h3>Produk tersimpan ("+products.length+")</h3>"+products.map((p,i)=>`<div class="tile"><b>${p.name}</b><p>${p.brand} • ${p.category}</p><details><summary>Lihat detail</summary><p>${p.inci}</p><p>${p.instructions}</p></details><button class="btn" onclick="deleteProduct(${i})">Hapus</button></div>`).join("");
-}
-function {
-let p=getProducts();p.splice(i,1);localStorage.setItem("pzProducts",JSON.stringify(p));showProducts();
-}
-;
 </script>
+
 </body>
 </html>
