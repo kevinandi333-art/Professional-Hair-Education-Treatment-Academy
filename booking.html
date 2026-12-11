@@ -19,6 +19,7 @@
     label{display:block;font-size:13px;font-weight:bold;margin:15px 0 6px}
     input,select{width:100%;padding:13px;border:1px solid #d8d5ce;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#171717}
     input:focus,select:focus{outline:2px solid #d3b77e;border-color:#b99a5e}
+    .note{font-size:12px;color:#777;margin:14px 0 0}
     button{width:100%;border:0;border-radius:11px;background:#c9aa70;color:#171717;padding:15px;font-size:14px;font-weight:bold;margin-top:22px;cursor:pointer}
     footer{text-align:center;color:#888;font-size:11px;padding:22px 8px}
   </style>
@@ -32,7 +33,7 @@
     </header>
     <section class="panel">
       <h2>Booking Sekarang</h2>
-      <p class="desc">Isi data berikut untuk mengirim permintaan booking melalui WhatsApp.</p>
+      <p class="desc">Isi data berikut untuk menghubungi PZ CUT melalui WhatsApp.</p>
       <form id="bookingForm">
         <label for="nama">Nama</label>
         <input id="nama" type="text" placeholder="Masukkan nama kamu" autocomplete="name" required>
@@ -47,9 +48,7 @@
           <option value="Perming">Perming</option>
         </select>
 
-        <label for="tanggal">Tanggal kedatangan</label>
-        <input id="tanggal" type="date" required>
-
+        <p class="note">Hari dan jam kedatangan bisa ditanyakan langsung melalui WhatsApp. Jadwal akan disesuaikan dengan ketersediaan.</p>
         <button type="submit">BOOKING VIA WHATSAPP</button>
       </form>
     </section>
@@ -60,13 +59,13 @@
       event.preventDefault();
       const nama = document.getElementById('nama').value.trim();
       const layanan = document.getElementById('layanan').value;
-      const tanggal = document.getElementById('tanggal').value;
       const pesan = [
         'Halo PZ CUT, saya ingin booking.',
         '',
         'Nama: ' + nama,
         'Layanan: ' + layanan,
-        'Tanggal kedatangan: ' + tanggal
+        '',
+        'Boleh info hari dan jam yang tersedia? Saya ingin menyesuaikan jadwal.'
       ].join('\\n');
       window.location.href = 'https://wa.me/62895395037204?text=' + encodeURIComponent(pesan);
     });
