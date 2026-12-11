@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Admin PZ CUT</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f3f0;color:#171717;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+    main{max-width:440px;margin:0 auto;padding:32px 18px}
+    header{text-align:center;padding:18px 10px 26px}
+    h1{font-size:34px;letter-spacing:4px;margin:0}
+    .sub{font-size:12px;letter-spacing:3px;color:#777;margin:3px 0}
+    .panel{background:#fff;border:1px solid #e6e2da;border-radius:18px;padding:22px}
+    h2{font-size:20px;margin:0 0 8px}
+    p{font-size:13px;color:#777}
+    label{display:block;font-size:13px;font-weight:bold;margin:15px 0 6px}
+    input{width:100%;padding:13px;border:1px solid #d8d5ce;border-radius:10px;font:inherit;font-size:14px}
+    button{width:100%;border:0;border-radius:11px;padding:14px;font-size:14px;font-weight:bold;margin-top:13px;cursor:pointer}
+    .gold{background:#c9aa70;color:#171717}
+    .light{background:#eeeae2;color:#171717}
+    .red{background:#f8e7e3;color:#922d20}
+    .status{padding:13px;border-radius:11px;background:#f0eee9;font-weight:bold;font-size:14px;text-align:center;margin:14px 0}
+    .available{background:#e6f4e9;color:#176b35}
+    .unavailable{background:#fff0ed;color:#a33222}
+    #dashboard{display:none}
+    #message{font-size:13px;color:#a33222;min-height:18px}
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>PZ CUT</h1><div class="sub">ADMIN PANEL</div></header>
+    <section class="panel">
+      <div id="login">
+        <h2>Login Admin</h2>
+        <p>Masuk menggunakan email dan password admin yang sudah dibuat di Firebase.</p>
+        <form id="loginForm">
+          <label for="email">Email admin</label>
+          <input id="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+          <button class="gold" type="submit">MASUK</button>
+        </form>
+        <div id="message"></div>
+      </div>
+      <div id="dashboard">
+        <h2>Atur Ketersediaan</h2>
+        <div id="currentStatus" class="status">Memuat status...</div>
+        <p>Pilih status sesuai kesibukan kamu hari ini. Perubahan langsung terlihat di halaman booking pelanggan.</p>
+        <button class="gold" id="availableBtn">BISA MENERIMA BOOKING HARI INI</button>
+        <button class="red" id="unavailableBtn">BELUM BISA HARI INI</button>
+        <button class="light" id="logoutBtn">KELUAR</button>
+        <div id="message"></div>
+      </div>
+    </section>
+  </main>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkgZN06S98rYd2pxcBLjrZ6AxsvW8XEs8",
+      authDomain: "pz-cut.firebaseapp.com",
+      databaseURL: "https://pz-cut-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pz-cut",
+      storageBucket: "pz-cut.firebasestorage.app",
+      messagingSenderId: "406984073487",
+      appId: "1:406984073487:web:9778730fba5310b3679e7a",
+      measurementId: "G-3DS1WXRP7F"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const statusRef = firebase.database().ref('availability');
+    const login = document.getElementById('login');
+    const dashboard = document.getElementById('dashboard');
+    const message = document.getElementById('message');
+    const currentStatus = document.getElementById('currentStatus');
+
+    auth.onAuthStateChanged(user => {
+      login.style.display = user ? 'none' : 'block';
+      dashboard.style.display = user ? 'block' : 'none';
+      if (user) {
+        statusRef.on('value', snapshot => {
+          const data = snapshot.val();
+          currentStatus.className = 'status';
+          if (!data || typeof data.available !== 'boolean') {
+            currentStatus.textContent = 'Status belum diatur';
+          } else if (data.available) {
+            currentStatus.textContent = 'BISA MENERIMA BOOKING HARI INI';
+            currentStatus.classList.add('available');
+          } else {
+            currentStatus.textContent = 'BELUM BISA MENERIMA BOOKING HARI INI';
+            currentStatus.classList.add('unavailable');
+          }
+        });
+      } else {
+        statusRef.off();
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      message.textContent = '';
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById('email').value.trim(),
+          document.getElementById('password').value
+        );
+      } catch (error) {
+        message.textContent = 'Login gagal. Periksa email dan password admin.';
+      }
+    });
+
+    async function setAvailability(available) {
+      message.textContent = '';
+      try {
+        await statusRef.set({
+          available: available,
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+        message.textContent = 'Status berhasil diperbarui.';
+        message.style.color = '#176b35';
+      } catch (error) {
+        message.textContent = 'Gagal mengubah status. Pastikan akun admin dan aturan database benar.';
+        message.style.color = '#a33222';
+      }
+    }
+    document.getElementById('availableBtn').addEventListener('click', () => setAvailability(true));
+    document.getElementById('unavailableBtn').addEventListener('click', () => setAvailability(false));
+    document.getElementById('logoutBtn').addEventListener('click', () => auth.signOut());
+  </script>
+</body>
+</html>
