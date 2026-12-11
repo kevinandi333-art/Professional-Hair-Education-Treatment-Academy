@@ -34,6 +34,123 @@ label{font-size:13px;font-weight:bold}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
 footer{text-align:center;padding:30px;background:#111827;color:#ddd;font-size:12px}
+
+/* PZ CUT PREMIUM DESIGN UPGRADE */
+
+body {
+  background: #f3f4f6;
+  color: #20252e;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(135deg, #111827, #263449);
+  padding: 40px 22px;
+}
+
+header h1 {
+  font-size: clamp(28px, 6vw, 42px);
+  letter-spacing: 1px;
+  line-height: 1.25;
+}
+
+nav {
+  box-shadow: 0 4px 15px rgba(0,0,0,.06);
+  padding: 14px 12px;
+  scrollbar-width: none;
+}
+
+nav a {
+  border: 1px solid #e5e7eb;
+  transition: .25s;
+}
+
+nav a:hover {
+  background: #111827;
+  color: #d8b56d;
+}
+
+main {
+  max-width: 1050px;
+  padding: 22px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #1f2937, #111827);
+  border: 1px solid #354052;
+  border-radius: 24px;
+  padding: 35px 28px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.12);
+}
+
+.hero h2 {
+  font-size: clamp(26px, 5vw, 38px);
+}
+
+section {
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.04);
+}
+
+.tile {
+  border-radius: 14px;
+  transition: .2s;
+}
+
+.tile:hover {
+  border-color: #c5a15e;
+  transform: translateY(-3px);
+}
+
+.btn {
+  background: linear-gradient(135deg, #d8b56d, #a98748);
+  color: #111827;
+  border-radius: 12px;
+  padding: 14px 22px;
+  transition: .2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,.12);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #c5a15e;
+  border-color: #c5a15e;
+}
+
+.result {
+  border: 1px solid #e6d6b8;
+  border-radius: 14px;
+  line-height: 1.8;
+}
+
+footer {
+  background: linear-gradient(135deg, #111827, #263449);
+  padding: 40px 20px;
+}
+
+@media(max-width:600px) {
+  main {
+    padding: 13px;
+  }
+
+  section {
+    padding: 19px;
+  }
+
+  .hero {
+    padding: 27px 21px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
 </style>
 </head>
 <body>
