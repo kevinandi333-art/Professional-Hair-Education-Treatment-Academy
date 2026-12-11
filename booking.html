@@ -13,7 +13,7 @@
     h1{font-size:38px;letter-spacing:4px;margin:0}
     .sub{font-size:12px;letter-spacing:3px;color:#777;margin:3px 0 0}
     .tag{font-size:13px;color:#777;margin:18px 0 0}
-    .panel{background:#fff;border:1px solid #e6e2da;border-radius:18px;padding:22px}
+    .panel{background:#fff;border:1px solid #e6e2da;border-radius:18px;padding:22px;margin-bottom:16px}
     h2{font-size:20px;margin:0 0 5px}
     .desc{font-size:13px;color:#777;margin:0 0 18px}
     label{display:block;font-size:13px;font-weight:bold;margin:15px 0 6px}
@@ -21,6 +21,9 @@
     input:focus,select:focus{outline:2px solid #d3b77e;border-color:#b99a5e}
     .note{font-size:12px;color:#777;margin:14px 0 0}
     button{width:100%;border:0;border-radius:11px;background:#c9aa70;color:#171717;padding:15px;font-size:14px;font-weight:bold;margin-top:22px;cursor:pointer}
+    .status{padding:13px;border-radius:11px;background:#f0eee9;font-weight:bold;font-size:14px;text-align:center}
+    .status.available{background:#e6f4e9;color:#176b35}
+    .status.unavailable{background:#fff0ed;color:#a33222}
     footer{text-align:center;color:#888;font-size:11px;padding:22px 8px}
   </style>
 </head>
@@ -32,12 +35,16 @@
       <p class="tag">BOOKING ONLINE</p>
     </header>
     <section class="panel">
+      <h2>Status Hari Ini</h2>
+      <div id="availabilityStatus" class="status">Memuat status...</div>
+      <p class="note">Status diperbarui langsung oleh PZ CUT. Silakan tanyakan jadwal melalui WhatsApp.</p>
+    </section>
+    <section class="panel">
       <h2>Booking Sekarang</h2>
       <p class="desc">Isi data berikut untuk menghubungi PZ CUT melalui WhatsApp.</p>
       <form id="bookingForm">
         <label for="nama">Nama</label>
         <input id="nama" type="text" placeholder="Masukkan nama kamu" autocomplete="name" required>
-
         <label for="layanan">Pilih layanan</label>
         <select id="layanan" required>
           <option value="">Pilih layanan</option>
@@ -47,14 +54,44 @@
           <option value="Smoothing">Smoothing</option>
           <option value="Perming">Perming</option>
         </select>
-
-        <p class="note">Hari dan jam kedatangan bisa ditanyakan langsung melalui WhatsApp. Jadwal akan disesuaikan dengan ketersediaan.</p>
+        <p class="note">Hari dan jam kedatangan ditanyakan langsung melalui WhatsApp agar jadwal bisa disesuaikan.</p>
         <button type="submit">BOOKING VIA WHATSAPP</button>
       </form>
     </section>
     <footer>PZ CUT · BARBER HOME</footer>
   </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBkgZN06S98rYd2pxcBLjrZ6AxsvW8XEs8",
+      authDomain: "pz-cut.firebaseapp.com",
+      databaseURL: "https://pz-cut-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "pz-cut",
+      storageBucket: "pz-cut.firebasestorage.app",
+      messagingSenderId: "406984073487",
+      appId: "1:406984073487:web:9778730fba5310b3679e7a",
+      measurementId: "G-3DS1WXRP7F"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const statusEl = document.getElementById('availabilityStatus');
+    firebase.database().ref('availability').on('value', snapshot => {
+      const data = snapshot.val();
+      statusEl.className = 'status';
+      if (!data || typeof data.available !== 'boolean') {
+        statusEl.textContent = 'Status belum diperbarui — silakan hubungi WhatsApp';
+      } else if (data.available) {
+        statusEl.textContent = 'BISA MENERIMA BOOKING HARI INI';
+        statusEl.classList.add('available');
+      } else {
+        statusEl.textContent = 'BELUM BISA MENERIMA BOOKING HARI INI';
+        statusEl.classList.add('unavailable');
+      }
+    }, error => {
+      statusEl.textContent = 'Status tidak dapat dimuat — silakan hubungi WhatsApp';
+    });
+
     document.getElementById('bookingForm').addEventListener('submit', function(event) {
       event.preventDefault();
       const nama = document.getElementById('nama').value.trim();
