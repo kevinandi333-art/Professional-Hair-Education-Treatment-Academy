@@ -260,12 +260,26 @@
         const head = document.createElement('div');
         head.className = 'slotHead';
         const title = document.createElement('strong');
-        title.textContent = (item.time || '--:--') + ' · ' + (item.service || '');
+        title.textContent = (item.service || 'Semua layanan');
         const state = document.createElement('span');
         state.className = 'small';
         state.textContent = item.status === 'booked' ? 'TERISI' : 'KOSONG';
         head.append(title,state);
         card.appendChild(head);
+
+        const timeLabel = document.createElement('label');
+        timeLabel.textContent = 'Jam jadwal';
+        const timeInput = document.createElement('input');
+        timeInput.type = 'time';
+        timeInput.value = item.time || '';
+        timeInput.disabled = item.status === 'booked';
+        card.append(timeLabel,timeInput);
+        if (item.status === 'booked') {
+          const note = document.createElement('div');
+          note.className = 'small';
+          note.textContent = 'Kosongkan status jadwal terlebih dahulu untuk mengubah jam.';
+          card.appendChild(note);
+        }
 
         const nameLabel = document.createElement('label');
         nameLabel.textContent = 'Nama pelanggan (opsional)';
@@ -302,14 +316,29 @@
         });
         const save = document.createElement('button');
         save.className = 'light';
-        save.textContent = 'SIMPAN NAMA & PERSETUJUAN';
+        save.textContent = 'SIMPAN PERUBAHAN';
         save.addEventListener('click', async () => {
+          const newTime = timeInput.value;
+          const duplicate = Object.entries(scheduleData[date] || {}).some(([otherId, other]) =>
+            otherId !== item.id && other.time === newTime
+          );
+          if (!newTime) {
+            adminMessage.textContent = 'Pilih jam jadwal terlebih dahulu.';
+            adminMessage.style.color = '#a33222';
+            return;
+          }
+          if (duplicate) {
+            adminMessage.textContent = 'Jam tersebut sudah digunakan oleh jadwal lain.';
+            adminMessage.style.color = '#a33222';
+            return;
+          }
           try {
             await scheduleRef.child(date).child(item.id).update({
+              time: newTime,
               customerName: nameInput.value.trim(),
               showName: consentInput.checked && !!nameInput.value.trim()
             });
-            adminMessage.textContent = 'Nama dan pilihan tampil berhasil disimpan.';
+            adminMessage.textContent = 'Jam, nama, dan pilihan tampil berhasil disimpan.';
             adminMessage.style.color = '#176b35';
           } catch (error) {
             adminMessage.textContent = 'Gagal menyimpan. Periksa aturan database.';
