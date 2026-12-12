@@ -31,6 +31,8 @@
     .pill{font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px;background:#e6f4e9;color:#176b35;white-space:nowrap}
     .pill.full{background:#fff0ed;color:#a33222}
     .empty{font-size:13px;color:#777;background:#f7f6f3;padding:12px;border-radius:10px;margin-top:10px}
+    .hoursInfo{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#f7f6f3;border:1px solid #e6e2da;border-radius:10px;padding:11px 13px;margin:10px 0 12px;font-size:12px;color:#666}
+    .hoursInfo strong{display:block;color:#171717;font-size:14px;margin-top:2px}
     .consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#555;font-weight:normal}
     .consent input{width:auto;margin-top:3px}
     footer{text-align:center;color:#888;font-size:11px;padding:22px 8px}
@@ -54,6 +56,7 @@
       <div id="dateTabs" class="dateTabs"></div>
       <label for="tanggal">Atau pilih tanggal lain</label>
       <input id="tanggal" type="date">
+      <div id="hoursInfo" class="hoursInfo" hidden></div>
       <div id="scheduleList"><div class="empty">Memuat jadwal...</div></div>
       <p class="note">Nama hanya ditampilkan jika pelanggan menyetujui. Nomor WhatsApp tidak ditampilkan.</p>
     </section>
@@ -153,6 +156,20 @@
       scheduleEl.innerHTML = '';
       slotEl.innerHTML = '<option value="">Pilih jam kosong</option>';
       const available = entries.filter(item => item.status !== 'booked');
+      const hoursInfo = document.getElementById('hoursInfo');
+      if (entries.length) {
+        const times = entries.map(item => item.time).filter(Boolean).sort();
+        const first = times[0];
+        const last = times[times.length - 1];
+        const [lastHour,lastMinute] = last.split(':').map(Number);
+        const closingMinutes = lastHour * 60 + lastMinute + 60;
+        const closing = String(Math.floor(closingMinutes / 60) % 24).padStart(2,'0') + ':' + String(closingMinutes % 60).padStart(2,'0');
+        hoursInfo.hidden = false;
+        hoursInfo.innerHTML = '<div>Jam operasional<strong>' + first + '–' + closing + '</strong></div><div>Last order<strong>' + last + '</strong></div>';
+      } else {
+        hoursInfo.hidden = true;
+        hoursInfo.innerHTML = '';
+      }
       available.forEach(item => {
         const option = document.createElement('option');
         option.value = item.id;
