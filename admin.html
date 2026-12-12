@@ -61,6 +61,15 @@
           <button class="red" id="unavailableBtn">BELUM BISA HARI INI</button>
         </section>
         <section style="margin-top:28px">
+          <h2>Kontrol Booking per Tanggal</h2>
+          <p>Pilih tanggal yang ingin kamu tutup atau buka. Perubahan hanya dilakukan saat tombol ditekan.</p>
+          <label for="controlDate">Tanggal booking</label>
+          <input id="controlDate" type="date" min="${today}" value="${today}">
+          <div id="bookingControlStatus" class="status">Memuat status...</div>
+          <button class="red" id="closeBookingBtn" type="button">FULL BOOKING / TUTUP BOOKING</button>
+          <button class="gold" id="openBookingBtn" type="button">BUKA BOOKING</button>
+        </section>
+        <section style="margin-top:28px">
           <h2>Tambah Jadwal</h2>
           <p>Pilih tanggal, lalu masukkan sendiri jam-jam yang ingin dibuka untuk booking pelanggan.</p>
           <form id="slotForm">
@@ -185,7 +194,7 @@
     async function setAvailability(available) {
       adminMessage.textContent = '';
       try {
-        await statusRef.set({available, updatedAt: firebase.database.ServerValue.TIMESTAMP});
+        await statusRef.update({available, updatedAt: firebase.database.ServerValue.TIMESTAMP});
         adminMessage.textContent = 'Status berhasil diperbarui.';
         adminMessage.style.color = '#176b35';
       } catch (error) {
@@ -195,6 +204,50 @@
     }
     document.getElementById('availableBtn').addEventListener('click', () => setAvailability(true));
     document.getElementById('unavailableBtn').addEventListener('click', () => setAvailability(false));
+
+    const controlDate = document.getElementById('controlDate');
+    const bookingControlStatus = document.getElementById('bookingControlStatus');
+    function renderBookingControlStatus() {
+      statusRef.child('closedDates').child(controlDate.value).once('value').then(snapshot => {
+        const isClosed = snapshot.val() === true;
+        bookingControlStatus.className = 'status ' + (isClosed ? 'unavailable' : 'available');
+        bookingControlStatus.textContent = isClosed ? 'FULL BOOKING — TANGGAL INI DITUTUP' : 'BOOKING TERBUKA — TANGGAL INI BISA DIPILIH';
+      }).catch(() => {
+        bookingControlStatus.className = 'status unavailable';
+        bookingControlStatus.textContent = 'Status tanggal tidak dapat dimuat.';
+      });
+    }
+    controlDate.addEventListener('change', renderBookingControlStatus);
+    document.getElementById('closeBookingBtn').addEventListener('click', async () => {
+      const date = controlDate.value;
+      if (!date) return;
+      if (!confirm('Tutup booking untuk tanggal ' + date + '?')) return;
+      try {
+        await statusRef.child('closedDates').child(date).set(true);
+        renderBookingControlStatus();
+        adminMessage.textContent = 'Booking tanggal ' + date + ' berhasil ditutup.';
+        adminMessage.style.color = '#176b35';
+      } catch (error) {
+        adminMessage.textContent = 'Gagal menutup booking. Periksa aturan database.';
+        adminMessage.style.color = '#a33222';
+      }
+    });
+    document.getElementById('openBookingBtn').addEventListener('click', async () => {
+      const date = controlDate.value;
+      if (!date) return;
+      if (!confirm('Buka kembali booking untuk tanggal ' + date + '?')) return;
+      try {
+        await statusRef.child('closedDates').child(date).remove();
+        renderBookingControlStatus();
+        adminMessage.textContent = 'Booking tanggal ' + date + ' berhasil dibuka kembali.';
+        adminMessage.style.color = '#176b35';
+      } catch (error) {
+        adminMessage.textContent = 'Gagal membuka booking. Periksa aturan database.';
+        adminMessage.style.color = '#a33222';
+      }
+    });
+    controlDate.addEventListener('change', renderBookingControlStatus);
+    renderBookingControlStatus();
 
     document.getElementById('addTimeBtn').addEventListener('click', () => {
       const input = document.createElement('input');
