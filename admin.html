@@ -8,16 +8,16 @@
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:#f4f3f0;color:#171717;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
-    main{max-width:440px;margin:0 auto;padding:32px 18px}
+    main{max-width:520px;margin:0 auto;padding:28px 18px}
     header{text-align:center;padding:18px 10px 26px}
     h1{font-size:34px;letter-spacing:4px;margin:0}
     .sub{font-size:12px;letter-spacing:3px;color:#777;margin:3px 0}
-    .panel{background:#fff;border:1px solid #e6e2da;border-radius:18px;padding:22px}
+    .panel{background:#fff;border:1px solid #e6e2da;border-radius:18px;padding:22px;margin-bottom:16px}
     h2{font-size:20px;margin:0 0 8px}
     p{font-size:13px;color:#777}
     label{display:block;font-size:13px;font-weight:bold;margin:15px 0 6px}
-    input{width:100%;padding:13px;border:1px solid #d8d5ce;border-radius:10px;font:inherit;font-size:14px}
-    button{width:100%;border:0;border-radius:11px;padding:14px;font-size:14px;font-weight:bold;margin-top:13px;cursor:pointer}
+    input,select{width:100%;padding:13px;border:1px solid #d8d5ce;border-radius:10px;font:inherit;font-size:14px;background:#fff}
+    button{width:100%;border:0;border-radius:11px;padding:13px;font-size:13px;font-weight:bold;margin-top:10px;cursor:pointer}
     .gold{background:#c9aa70;color:#171717}
     .light{background:#eeeae2;color:#171717}
     .red{background:#f8e7e3;color:#922d20}
@@ -25,7 +25,12 @@
     .available{background:#e6f4e9;color:#176b35}
     .unavailable{background:#fff0ed;color:#a33222}
     #dashboard{display:none}
-    #message{font-size:13px;color:#a33222;min-height:18px}
+    .msg{font-size:13px;min-height:18px;margin-top:10px}
+    .slot{border:1px solid #e6e2da;border-radius:12px;padding:13px;margin-top:10px}
+    .slotHead{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .small{font-size:12px;color:#777}
+    .check{display:flex;gap:8px;align-items:center;font-weight:normal}
+    .check input{width:auto}
   </style>
 </head>
 <body>
@@ -42,16 +47,46 @@
           <input id="password" type="password" autocomplete="current-password" required>
           <button class="gold" type="submit">MASUK</button>
         </form>
-        <div id="message"></div>
+        <div id="loginMessage" class="msg"></div>
       </div>
       <div id="dashboard">
-        <h2>Atur Ketersediaan</h2>
-        <div id="currentStatus" class="status">Memuat status...</div>
-        <p>Pilih status sesuai kesibukan kamu hari ini. Perubahan langsung terlihat di halaman booking pelanggan.</p>
-        <button class="gold" id="availableBtn">BISA MENERIMA BOOKING HARI INI</button>
-        <button class="red" id="unavailableBtn">BELUM BISA HARI INI</button>
+        <section>
+          <h2>Atur Ketersediaan Hari Ini</h2>
+          <div id="currentStatus" class="status">Memuat status...</div>
+          <p>Atur apakah PZ CUT menerima booking hari ini.</p>
+          <button class="gold" id="availableBtn">BISA MENERIMA BOOKING HARI INI</button>
+          <button class="red" id="unavailableBtn">BELUM BISA HARI INI</button>
+        </section>
+        <section style="margin-top:28px">
+          <h2>Tambah Jadwal</h2>
+          <p>Buat slot tanggal dan jam yang bisa dilihat pelanggan. Jam cukur kamu tentukan sendiri; estimasinya sekitar 45 menit. Layanan lain juga diatur manual.</p>
+          <form id="slotForm">
+            <label for="slotDate">Tanggal</label>
+            <input id="slotDate" type="date" required>
+            <label for="slotTime">Jam</label>
+            <input id="slotTime" type="time" required>
+            <label for="slotService">Layanan</label>
+            <select id="slotService" required>
+              <option value="">Pilih layanan</option>
+              <option>Cukur</option>
+              <option>Haircolour</option>
+              <option>Keratin</option>
+              <option>Smoothing</option>
+              <option>Perming</option>
+            </select>
+            <button class="gold" type="submit">TAMBAH JAM KOSONG</button>
+          </form>
+          <div id="slotMessage" class="msg"></div>
+        </section>
+        <section style="margin-top:28px">
+          <h2>Kelola Jadwal</h2>
+          <p>Pilih tanggal untuk melihat, mengubah status, menambahkan nama pelanggan, atau menghapus slot.</p>
+          <label for="manageDate">Tanggal jadwal</label>
+          <input id="manageDate" type="date">
+          <div id="adminSchedule"><p>Memuat jadwal...</p></div>
+        </section>
         <button class="light" id="logoutBtn">KELUAR</button>
-        <div id="message"></div>
+        <div id="adminMessage" class="msg"></div>
       </div>
     </section>
   </main>
@@ -71,11 +106,24 @@
     };
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
-    const statusRef = firebase.database().ref('availability');
+    const db = firebase.database();
+    const statusRef = db.ref('availability');
+    const scheduleRef = db.ref('schedule');
     const login = document.getElementById('login');
     const dashboard = document.getElementById('dashboard');
-    const message = document.getElementById('message');
     const currentStatus = document.getElementById('currentStatus');
+    const loginMessage = document.getElementById('loginMessage');
+    const slotMessage = document.getElementById('slotMessage');
+    const adminMessage = document.getElementById('adminMessage');
+    const manageDate = document.getElementById('manageDate');
+    let scheduleData = {};
+
+    const now = new Date();
+    const today = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    document.getElementById('slotDate').min = today;
+    document.getElementById('slotDate').value = today;
+    manageDate.min = today;
+    manageDate.value = today;
 
     auth.onAuthStateChanged(user => {
       login.style.display = user ? 'none' : 'block';
@@ -94,40 +142,161 @@
             currentStatus.classList.add('unavailable');
           }
         });
+        scheduleRef.on('value', snapshot => {
+          scheduleData = snapshot.val() || {};
+          renderAdminSchedule();
+        });
       } else {
         statusRef.off();
+        scheduleRef.off();
       }
     });
 
     document.getElementById('loginForm').addEventListener('submit', async event => {
       event.preventDefault();
-      message.textContent = '';
+      loginMessage.textContent = '';
       try {
         await auth.signInWithEmailAndPassword(
           document.getElementById('email').value.trim(),
           document.getElementById('password').value
         );
       } catch (error) {
-        message.textContent = 'Login gagal. Periksa email dan password admin.';
+        loginMessage.textContent = 'Login gagal. Periksa email dan password admin.';
       }
     });
 
     async function setAvailability(available) {
-      message.textContent = '';
+      adminMessage.textContent = '';
       try {
-        await statusRef.set({
-          available: available,
-          updatedAt: firebase.database.ServerValue.TIMESTAMP
-        });
-        message.textContent = 'Status berhasil diperbarui.';
-        message.style.color = '#176b35';
+        await statusRef.set({available, updatedAt: firebase.database.ServerValue.TIMESTAMP});
+        adminMessage.textContent = 'Status berhasil diperbarui.';
+        adminMessage.style.color = '#176b35';
       } catch (error) {
-        message.textContent = 'Gagal mengubah status. Pastikan akun admin dan aturan database benar.';
-        message.style.color = '#a33222';
+        adminMessage.textContent = 'Gagal mengubah status. Periksa aturan database.';
+        adminMessage.style.color = '#a33222';
       }
     }
     document.getElementById('availableBtn').addEventListener('click', () => setAvailability(true));
     document.getElementById('unavailableBtn').addEventListener('click', () => setAvailability(false));
+
+    document.getElementById('slotForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      slotMessage.textContent = '';
+      const date = document.getElementById('slotDate').value;
+      const time = document.getElementById('slotTime').value;
+      const service = document.getElementById('slotService').value;
+      const same = Object.values(scheduleData[date] || {}).some(item => item.time === time && item.service === service);
+      if (same) {
+        slotMessage.textContent = 'Jam dan layanan tersebut sudah ada pada tanggal ini.';
+        slotMessage.style.color = '#a33222';
+        return;
+      }
+      try {
+        await scheduleRef.child(date).push().set({
+          time, service, status:'available', customerName:'', showName:false,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        });
+        slotMessage.textContent = 'Jadwal kosong berhasil ditambahkan.';
+        slotMessage.style.color = '#176b35';
+        document.getElementById('manageDate').value = date;
+        renderAdminSchedule();
+      } catch (error) {
+        slotMessage.textContent = 'Gagal menambah jadwal. Periksa aturan database Firebase.';
+        slotMessage.style.color = '#a33222';
+      }
+    });
+
+    function renderAdminSchedule() {
+      const date = manageDate.value;
+      const list = document.getElementById('adminSchedule');
+      const entries = Object.entries(scheduleData[date] || {}).map(([id,item]) => ({id,...item}));
+      entries.sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+      list.innerHTML = '';
+      if (!entries.length) {
+        list.innerHTML = '<p class="small">Belum ada slot pada tanggal ini.</p>';
+        return;
+      }
+      entries.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'slot';
+        const head = document.createElement('div');
+        head.className = 'slotHead';
+        const title = document.createElement('strong');
+        title.textContent = (item.time || '--:--') + ' · ' + (item.service || '');
+        const state = document.createElement('span');
+        state.className = 'small';
+        state.textContent = item.status === 'booked' ? 'TERISI' : 'KOSONG';
+        head.append(title,state);
+        card.appendChild(head);
+
+        const nameLabel = document.createElement('label');
+        nameLabel.textContent = 'Nama pelanggan (opsional)';
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.placeholder = 'Nama depan / nama panggilan';
+        nameInput.value = item.customerName || '';
+        card.append(nameLabel,nameInput);
+
+        const consentLabel = document.createElement('label');
+        consentLabel.className = 'check';
+        const consentInput = document.createElement('input');
+        consentInput.type = 'checkbox';
+        consentInput.checked = item.showName === true;
+        consentLabel.append(consentInput,document.createTextNode('Pelanggan setuju namanya ditampilkan'));
+        card.appendChild(consentLabel);
+
+        const toggle = document.createElement('button');
+        toggle.className = item.status === 'booked' ? 'light' : 'gold';
+        toggle.textContent = item.status === 'booked' ? 'BUKA KEMBALI (KOSONG)' : 'TANDAI TERISI';
+        toggle.addEventListener('click', async () => {
+          try {
+            await scheduleRef.child(date).child(item.id).update({
+              status: item.status === 'booked' ? 'available' : 'booked',
+              customerName: nameInput.value.trim(),
+              showName: consentInput.checked && !!nameInput.value.trim()
+            });
+            adminMessage.textContent = 'Status jadwal berhasil diperbarui.';
+            adminMessage.style.color = '#176b35';
+          } catch (error) {
+            adminMessage.textContent = 'Gagal memperbarui jadwal. Periksa aturan database.';
+            adminMessage.style.color = '#a33222';
+          }
+        });
+        const save = document.createElement('button');
+        save.className = 'light';
+        save.textContent = 'SIMPAN NAMA & PERSETUJUAN';
+        save.addEventListener('click', async () => {
+          try {
+            await scheduleRef.child(date).child(item.id).update({
+              customerName: nameInput.value.trim(),
+              showName: consentInput.checked && !!nameInput.value.trim()
+            });
+            adminMessage.textContent = 'Nama dan pilihan tampil berhasil disimpan.';
+            adminMessage.style.color = '#176b35';
+          } catch (error) {
+            adminMessage.textContent = 'Gagal menyimpan. Periksa aturan database.';
+            adminMessage.style.color = '#a33222';
+          }
+        });
+        const del = document.createElement('button');
+        del.className = 'red';
+        del.textContent = 'HAPUS SLOT';
+        del.addEventListener('click', async () => {
+          if (!confirm('Hapus jadwal ' + (item.time || '') + '?')) return;
+          try {
+            await scheduleRef.child(date).child(item.id).remove();
+            adminMessage.textContent = 'Jadwal berhasil dihapus.';
+            adminMessage.style.color = '#176b35';
+          } catch (error) {
+            adminMessage.textContent = 'Gagal menghapus jadwal. Periksa aturan database.';
+            adminMessage.style.color = '#a33222';
+          }
+        });
+        card.append(toggle,save,del);
+        list.appendChild(card);
+      });
+    }
+    manageDate.addEventListener('change', renderAdminSchedule);
     document.getElementById('logoutBtn').addEventListener('click', () => auth.signOut());
   </script>
 </body>
