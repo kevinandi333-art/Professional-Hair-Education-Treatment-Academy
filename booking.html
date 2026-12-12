@@ -157,7 +157,7 @@
       slotEl.innerHTML = '<option value="">Pilih jam kosong</option>';
       const available = entries.filter(item => item.status !== 'booked');
       const hoursInfo = document.getElementById('hoursInfo');
-      if (entries.length) {
+      if (entries.length && date === localToday) {
         const times = entries.map(item => item.time).filter(Boolean).sort();
         const first = times[0];
         const last = times[times.length - 1];
