@@ -267,19 +267,32 @@
         head.append(title,state);
         card.appendChild(head);
 
+        const dateLabel = document.createElement('label');
+        dateLabel.textContent = 'Tanggal booking';
+        const dateInput = document.createElement('input');
+        dateInput.type = 'date';
+        dateInput.min = today;
+        dateInput.value = date;
+        card.append(dateLabel,dateInput);
+
+        const serviceLabel = document.createElement('label');
+        serviceLabel.textContent = 'Layanan pelanggan';
+        const serviceInput = document.createElement('select');
+        ['Semua layanan','Cukur','Haircolour','Keratin','Smoothing','Perming'].forEach(serviceName => {
+          const option = document.createElement('option');
+          option.value = serviceName;
+          option.textContent = serviceName;
+          serviceInput.appendChild(option);
+        });
+        serviceInput.value = item.service || 'Semua layanan';
+        card.append(serviceLabel,serviceInput);
+
         const timeLabel = document.createElement('label');
-        timeLabel.textContent = 'Jam jadwal';
+        timeLabel.textContent = 'Jam booking';
         const timeInput = document.createElement('input');
         timeInput.type = 'time';
         timeInput.value = item.time || '';
-        timeInput.disabled = item.status === 'booked';
         card.append(timeLabel,timeInput);
-        if (item.status === 'booked') {
-          const note = document.createElement('div');
-          note.className = 'small';
-          note.textContent = 'Kosongkan status jadwal terlebih dahulu untuk mengubah jam.';
-          card.appendChild(note);
-        }
 
         const nameLabel = document.createElement('label');
         nameLabel.textContent = 'Nama pelanggan (opsional)';
@@ -319,29 +332,46 @@
         save.textContent = 'SIMPAN PERUBAHAN';
         save.addEventListener('click', async () => {
           const newTime = timeInput.value;
-          const duplicate = Object.entries(scheduleData[date] || {}).some(([otherId, other]) =>
-            otherId !== item.id && other.time === newTime
-          );
-          if (!newTime) {
-            adminMessage.textContent = 'Pilih jam jadwal terlebih dahulu.';
+          const newDate = dateInput.value;
+          const newService = serviceInput.value;
+          if (!newDate || !newTime) {
+            adminMessage.textContent = 'Pilih tanggal dan jam booking terlebih dahulu.';
             adminMessage.style.color = '#a33222';
             return;
           }
+          const duplicate = Object.entries(scheduleData[newDate] || {}).some(([otherId, other]) =>
+            !(newDate === date && otherId === item.id) && other.time === newTime
+          );
           if (duplicate) {
-            adminMessage.textContent = 'Jam tersebut sudah digunakan oleh jadwal lain.';
+            adminMessage.textContent = 'Jam tersebut sudah digunakan pada tanggal tujuan.';
             adminMessage.style.color = '#a33222';
             return;
           }
           try {
-            await scheduleRef.child(date).child(item.id).update({
+            const updatedItem = {
+              ...item,
               time: newTime,
+              service: newService,
               customerName: nameInput.value.trim(),
-              showName: consentInput.checked && !!nameInput.value.trim()
-            });
-            adminMessage.textContent = 'Jam, nama, dan pilihan tampil berhasil disimpan.';
+              showName: consentInput.checked && !!nameInput.value.trim(),
+              updatedAt: firebase.database.ServerValue.TIMESTAMP
+            };
+            if (newDate === date) {
+              await scheduleRef.child(date).child(item.id).update(updatedItem);
+            } else {
+              const newId = scheduleRef.child(newDate).push().key;
+              const changes = {};
+              changes[newDate + '/' + newId] = updatedItem;
+              changes[date + '/' + item.id] = null;
+              await scheduleRef.update(changes);
+              manageDate.value = newDate;
+              renderManageDateTabs();
+              renderAdminSchedule();
+            }
+            adminMessage.textContent = 'Data pelanggan berhasil diperbarui.';
             adminMessage.style.color = '#176b35';
           } catch (error) {
-            adminMessage.textContent = 'Gagal menyimpan. Periksa aturan database.';
+            adminMessage.textContent = 'Gagal menyimpan perubahan. Periksa koneksi dan aturan database.';
             adminMessage.style.color = '#a33222';
           }
         });
