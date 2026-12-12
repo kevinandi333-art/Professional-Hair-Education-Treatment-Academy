@@ -52,10 +52,9 @@
     </section>
     <section class="panel">
       <h2>Jadwal Tersedia</h2>
-      <p class="desc">Pilih tanggal untuk melihat jam kosong dan jam yang sudah terisi.</p>
-      <div id="dateTabs" class="dateTabs"></div>
-      <label for="tanggal">Atau pilih tanggal lain</label>
-      <input id="tanggal" type="date">
+      <p class="desc">Jadwal yang ditampilkan hanya untuk hari ini.</p>
+      <div id="todayLabel" class="status" style="margin-bottom:12px"></div>
+      <input id="tanggal" type="date" hidden>
       <div id="hoursInfo" class="hoursInfo" hidden></div>
       <div id="scheduleList"><div class="empty">Memuat jadwal...</div></div>
       <p class="note">Nama hanya ditampilkan jika pelanggan menyetujui. Nomor WhatsApp tidak ditampilkan.</p>
@@ -114,24 +113,10 @@
     dateEl.value = localToday;
 
     function renderDateTabs() {
-      const tabs = document.getElementById('dateTabs');
-      tabs.innerHTML = '';
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() + i);
-        const value = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dateTab' + (dateEl.value === value ? ' active' : '');
-        const day = i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : d.toLocaleDateString('id-ID',{weekday:'short'});
-        btn.textContent = day + ' · ' + d.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
-        btn.addEventListener('click', () => {
-          dateEl.value = value;
-          renderDateTabs();
-          renderSchedule();
-        });
-        tabs.appendChild(btn);
-      }
+      const d = new Date();
+      const value = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+      dateEl.value = value;
+      document.getElementById('todayLabel').textContent = 'HARI INI · ' + d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     }
     renderDateTabs();
 
