@@ -375,6 +375,26 @@
             adminMessage.style.color = '#a33222';
           }
         });
+        const reset = document.createElement('button');
+        reset.className = 'light';
+        reset.textContent = 'RESET BOOKING';
+        reset.addEventListener('click', async () => {
+          if (!confirm('Reset booking pelanggan ini? Status akan menjadi KOSONG dan nama serta layanan pelanggan akan dibersihkan. Tanggal dan jam tetap disimpan.')) return;
+          try {
+            await scheduleRef.child(date).child(item.id).update({
+              status: 'available',
+              customerName: '',
+              showName: false,
+              service: 'Semua layanan',
+              updatedAt: firebase.database.ServerValue.TIMESTAMP
+            });
+            adminMessage.textContent = 'Booking berhasil direset. Slot kembali KOSONG.';
+            adminMessage.style.color = '#176b35';
+          } catch (error) {
+            adminMessage.textContent = 'Gagal mereset booking. Periksa koneksi dan aturan database.';
+            adminMessage.style.color = '#a33222';
+          }
+        });
         const del = document.createElement('button');
         del.className = 'red';
         del.textContent = 'HAPUS SLOT';
@@ -389,7 +409,7 @@
             adminMessage.style.color = '#a33222';
           }
         });
-        card.append(toggle,save,del);
+        card.append(toggle,save,reset,del);
         list.appendChild(card);
       });
     }
