@@ -52,8 +52,8 @@
     </section>
     <section class="panel">
       <h2>Jadwal Tersedia</h2>
-      <p class="desc">Jadwal yang ditampilkan hanya untuk hari ini.</p>
-      <div id="todayLabel" class="status" style="margin-bottom:12px"></div>
+      <p class="desc">Pilih hari ini atau besok. Jadwal besok hanya muncul jika sudah disiapkan oleh PZ CUT.</p>
+      <div id="dateTabs" class="dateTabs"></div>
       <input id="tanggal" type="date" hidden>
       <div id="hoursInfo" class="hoursInfo" hidden></div>
       <div id="scheduleList"><div class="empty">Memuat jadwal...</div></div>
@@ -112,11 +112,37 @@
     dateEl.min = localToday;
     dateEl.value = localToday;
 
+    function formatLocalDate(date) {
+      return new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    }
+    const todayDate = new Date();
+    const localToday = formatLocalDate(todayDate);
+    const tomorrowDate = new Date(todayDate);
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const localTomorrow = formatLocalDate(tomorrowDate);
+    dateEl.min = localToday;
+    dateEl.value = localToday;
+
     function renderDateTabs() {
-      const d = new Date();
-      const value = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
-      dateEl.value = value;
-      document.getElementById('todayLabel').textContent = 'HARI INI · ' + d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      const tabsEl = document.getElementById('dateTabs');
+      tabsEl.innerHTML = '';
+      const days = [{value:localToday,label:'HARI INI'}];
+      const tomorrowEntries = Object.keys(allSchedule[localTomorrow] || {});
+      if (tomorrowEntries.length > 0) days.push({value:localTomorrow,label:'BESOK'});
+      if (dateEl.value === localTomorrow && tomorrowEntries.length === 0) dateEl.value = localToday;
+      days.forEach(day => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'dateTab' + (dateEl.value === day.value ? ' active' : '');
+        const date = new Date(day.value + 'T00:00:00');
+        button.textContent = day.label + ' · ' + date.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+        button.addEventListener('click', () => {
+          dateEl.value = day.value;
+          renderDateTabs();
+          renderSchedule();
+        });
+        tabsEl.appendChild(button);
+      });
     }
     renderDateTabs();
 
@@ -142,7 +168,7 @@
       slotEl.innerHTML = '<option value="">Pilih jam kosong</option>';
       const available = entries.filter(item => item.status !== 'booked');
       const hoursInfo = document.getElementById('hoursInfo');
-      if (entries.length && date === localToday) {
+      if (entries.length) {
         const times = entries.map(item => item.time).filter(Boolean).sort();
         const first = times[0];
         const last = times[times.length - 1];
@@ -196,14 +222,12 @@
 
     db.ref('schedule').on('value', snapshot => {
       allSchedule = snapshot.val() || {};
+      renderDateTabs();
       renderSchedule();
     }, () => {
       scheduleEl.innerHTML = '<div class="empty">Jadwal belum dapat dimuat. Silakan hubungi PZ CUT.</div>';
     });
-    dateEl.addEventListener('change', () => {
-      renderDateTabs();
-      renderSchedule();
-    });
+
 
     document.getElementById('bookingForm').addEventListener('submit', function(event) {
       event.preventDefault();
