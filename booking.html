@@ -8,7 +8,7 @@
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:#f4f3f0;color:#171717;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
-    .wrap{max-width:480px;margin:0 auto;padding:28px 18px}
+    .wrap{max-width:520px;margin:0 auto;padding:28px 18px}
     header{text-align:center;padding:24px 12px 28px}
     h1{font-size:38px;letter-spacing:4px;margin:0}
     .sub{font-size:12px;letter-spacing:3px;color:#777;margin:3px 0 0}
@@ -21,9 +21,18 @@
     input:focus,select:focus{outline:2px solid #d3b77e;border-color:#b99a5e}
     .note{font-size:12px;color:#777;margin:14px 0 0}
     button{width:100%;border:0;border-radius:11px;background:#c9aa70;color:#171717;padding:15px;font-size:14px;font-weight:bold;margin-top:22px;cursor:pointer}
+    button:disabled{opacity:.45;cursor:not-allowed}
     .status{padding:13px;border-radius:11px;background:#f0eee9;font-weight:bold;font-size:14px;text-align:center}
     .status.available{background:#e6f4e9;color:#176b35}
     .status.unavailable{background:#fff0ed;color:#a33222}
+    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}
+    .slotTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .slotName{font-size:13px;color:#777;margin-top:4px}
+    .pill{font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px;background:#e6f4e9;color:#176b35;white-space:nowrap}
+    .pill.full{background:#fff0ed;color:#a33222}
+    .empty{font-size:13px;color:#777;background:#f7f6f3;padding:12px;border-radius:10px;margin-top:10px}
+    .consent{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#555;font-weight:normal}
+    .consent input{width:auto;margin-top:3px}
     footer{text-align:center;color:#888;font-size:11px;padding:22px 8px}
   </style>
 </head>
@@ -37,11 +46,19 @@
     <section class="panel">
       <h2>Status Hari Ini</h2>
       <div id="availabilityStatus" class="status">Memuat status...</div>
-      <p class="note">Status diperbarui langsung oleh PZ CUT. Silakan tanyakan jadwal melalui WhatsApp.</p>
+      <p class="note">Status diperbarui langsung oleh PZ CUT.</p>
+    </section>
+    <section class="panel">
+      <h2>Jadwal Tersedia</h2>
+      <p class="desc">Pilih tanggal untuk melihat jam kosong dan jam yang sudah terisi.</p>
+      <label for="tanggal">Pilih tanggal</label>
+      <input id="tanggal" type="date">
+      <div id="scheduleList"><div class="empty">Memuat jadwal...</div></div>
+      <p class="note">Nama hanya ditampilkan jika pelanggan menyetujui. Nomor WhatsApp tidak ditampilkan.</p>
     </section>
     <section class="panel">
       <h2>Booking Sekarang</h2>
-      <p class="desc">Isi data berikut untuk menghubungi PZ CUT melalui WhatsApp.</p>
+      <p class="desc">Pilih jadwal yang kosong, lalu lanjutkan konfirmasi melalui WhatsApp.</p>
       <form id="bookingForm">
         <label for="nama">Nama</label>
         <input id="nama" type="text" placeholder="Masukkan nama kamu" autocomplete="name" required>
@@ -54,13 +71,17 @@
           <option value="Smoothing">Smoothing</option>
           <option value="Perming">Perming</option>
         </select>
-        <p class="note">Hari dan jam kedatangan ditanyakan langsung melalui WhatsApp agar jadwal bisa disesuaikan.</p>
-        <button type="submit">BOOKING VIA WHATSAPP</button>
+        <label for="jam">Pilih jam kosong</label>
+        <select id="jam" required>
+          <option value="">Pilih tanggal terlebih dahulu</option>
+        </select>
+        <label class="consent"><input id="consentName" type="checkbox"> Saya setuju nama saya ditampilkan pada jadwal PZ CUT jika booking saya dikonfirmasi.</label>
+        <p class="note">Estimasi pengerjaan cukur sekitar 45 menit. Durasi layanan lain mengikuti pengaturan PZ CUT.</p>
+        <button id="submitBtn" type="submit">LANJUT BOOKING VIA WHATSAPP</button>
       </form>
     </section>
     <footer>PZ CUT · BARBER HOME</footer>
   </main>
-
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script>
@@ -75,8 +96,20 @@
       measurementId: "G-3DS1WXRP7F"
     };
     firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
     const statusEl = document.getElementById('availabilityStatus');
-    firebase.database().ref('availability').on('value', snapshot => {
+    const dateEl = document.getElementById('tanggal');
+    const slotEl = document.getElementById('jam');
+    const scheduleEl = document.getElementById('scheduleList');
+    const submitBtn = document.getElementById('submitBtn');
+    let allSchedule = {};
+
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    dateEl.min = localToday;
+    dateEl.value = localToday;
+
+    db.ref('availability').on('value', snapshot => {
       const data = snapshot.val();
       statusEl.className = 'status';
       if (!data || typeof data.available !== 'boolean') {
@@ -88,22 +121,86 @@
         statusEl.textContent = 'BELUM BISA MENERIMA BOOKING HARI INI';
         statusEl.classList.add('unavailable');
       }
-    }, error => {
-      statusEl.textContent = 'Status tidak dapat dimuat — silakan hubungi WhatsApp';
+    }, () => { statusEl.textContent = 'Status tidak dapat dimuat — silakan hubungi WhatsApp'; });
+
+    function renderSchedule() {
+      const date = dateEl.value;
+      const entries = Object.entries(allSchedule[date] || {}).map(([id, item]) => ({id, ...item}));
+      entries.sort((a,b) => (a.time || '').localeCompare(b.time || ''));
+      scheduleEl.innerHTML = '';
+      slotEl.innerHTML = '<option value="">Pilih jam kosong</option>';
+      const available = entries.filter(item => item.status !== 'booked');
+      available.forEach(item => {
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = (item.time || '') + ' — ' + (item.service || 'Layanan');
+        slotEl.appendChild(option);
+      });
+      if (!entries.length) {
+        scheduleEl.innerHTML = '<div class="empty">Belum ada jadwal untuk tanggal ini. Silakan hubungi PZ CUT melalui WhatsApp.</div>';
+        slotEl.innerHTML = '<option value="">Belum ada jam tersedia</option>';
+        submitBtn.disabled = true;
+        return;
+      }
+      submitBtn.disabled = available.length === 0;
+      entries.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'slot';
+        const top = document.createElement('div');
+        top.className = 'slotTop';
+        const time = document.createElement('strong');
+        time.textContent = item.time || '--:--';
+        const badge = document.createElement('span');
+        badge.className = item.status === 'booked' ? 'pill full' : 'pill';
+        badge.textContent = item.status === 'booked' ? 'TERISI' : 'KOSONG';
+        top.append(time,badge);
+        card.appendChild(top);
+        const service = document.createElement('div');
+        service.className = 'slotName';
+        service.textContent = 'Layanan: ' + (item.service || 'Belum ditentukan');
+        card.appendChild(service);
+        if (item.status === 'booked' && item.showName && item.customerName) {
+          const name = document.createElement('div');
+          name.className = 'slotName';
+          name.textContent = 'Pelanggan: ' + item.customerName;
+          card.appendChild(name);
+        }
+        scheduleEl.appendChild(card);
+      });
+    }
+
+    db.ref('schedule').on('value', snapshot => {
+      allSchedule = snapshot.val() || {};
+      renderSchedule();
+    }, () => {
+      scheduleEl.innerHTML = '<div class="empty">Jadwal belum dapat dimuat. Silakan hubungi PZ CUT.</div>';
     });
+    dateEl.addEventListener('change', renderSchedule);
 
     document.getElementById('bookingForm').addEventListener('submit', function(event) {
       event.preventDefault();
       const nama = document.getElementById('nama').value.trim();
       const layanan = document.getElementById('layanan').value;
+      const tanggal = dateEl.value;
+      const selectedId = slotEl.value;
+      const item = (allSchedule[tanggal] || {})[selectedId];
+      if (!item || item.status === 'booked') {
+        alert('Jadwal ini sudah tidak tersedia. Silakan pilih jam lain.');
+        renderSchedule();
+        return;
+      }
+      const setuju = document.getElementById('consentName').checked ? 'Ya, boleh ditampilkan jika booking dikonfirmasi' : 'Tidak';
       const pesan = [
-        'Halo PZ CUT, saya ingin booking.',
+        'Halo PZ CUT, saya ingin mengajukan booking.',
         '',
         'Nama: ' + nama,
         'Layanan: ' + layanan,
+        'Tanggal: ' + tanggal,
+        'Jam pilihan: ' + item.time,
+        'Persetujuan nama ditampilkan: ' + setuju,
         '',
-        'Boleh info hari dan jam yang tersedia? Saya ingin menyesuaikan jadwal.'
-      ].join('\\n');
+        'Mohon konfirmasi apakah jadwal ini bisa saya booking.'
+      ].join('\n');
       window.location.href = 'https://wa.me/62895395037204?text=' + encodeURIComponent(pesan);
     });
   </script>
