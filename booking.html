@@ -25,7 +25,7 @@
     .status{padding:13px;border-radius:11px;background:#f0eee9;font-weight:bold;font-size:14px;text-align:center}
     .status.available{background:#e6f4e9;color:#176b35}
     .status.unavailable{background:#fff0ed;color:#a33222}
-    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}
+    .dateTabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 10px;margin:0 -2px 4px}\n    .dateTab{flex:0 0 auto;width:auto;margin:0;padding:10px 13px;border:1px solid #e6e2da;background:#f7f6f3;color:#333;border-radius:10px;font-size:12px}\n    .dateTab.active{background:#c9aa70;border-color:#c9aa70;color:#171717}\n    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}
     .slotTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
     .slotName{font-size:13px;color:#777;margin-top:4px}
     .pill{font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px;background:#e6f4e9;color:#176b35;white-space:nowrap}
@@ -51,7 +51,8 @@
     <section class="panel">
       <h2>Jadwal Tersedia</h2>
       <p class="desc">Pilih tanggal untuk melihat jam kosong dan jam yang sudah terisi.</p>
-      <label for="tanggal">Pilih tanggal</label>
+      <div id="dateTabs" class="dateTabs"></div>
+      <label for="tanggal">Atau pilih tanggal lain</label>
       <input id="tanggal" type="date">
       <div id="scheduleList"><div class="empty">Memuat jadwal...</div></div>
       <p class="note">Nama hanya ditampilkan jika pelanggan menyetujui. Nomor WhatsApp tidak ditampilkan.</p>
@@ -108,6 +109,28 @@
     const localToday = new Date(today.getTime() - today.getTimezoneOffset()*60000).toISOString().slice(0,10);
     dateEl.min = localToday;
     dateEl.value = localToday;
+
+    function renderDateTabs() {
+      const tabs = document.getElementById('dateTabs');
+      tabs.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const value = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dateTab' + (dateEl.value === value ? ' active' : '');
+        const day = i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : d.toLocaleDateString('id-ID',{weekday:'short'});
+        btn.textContent = day + ' · ' + d.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+        btn.addEventListener('click', () => {
+          dateEl.value = value;
+          renderDateTabs();
+          renderSchedule();
+        });
+        tabs.appendChild(btn);
+      }
+    }
+    renderDateTabs();
 
     db.ref('availability').on('value', snapshot => {
       const data = snapshot.val();
@@ -175,7 +198,10 @@
     }, () => {
       scheduleEl.innerHTML = '<div class="empty">Jadwal belum dapat dimuat. Silakan hubungi PZ CUT.</div>';
     });
-    dateEl.addEventListener('change', renderSchedule);
+    dateEl.addEventListener('change', () => {
+      renderDateTabs();
+      renderSchedule();
+    });
 
     document.getElementById('bookingForm').addEventListener('submit', function(event) {
       event.preventDefault();
