@@ -59,22 +59,15 @@
         </section>
         <section style="margin-top:28px">
           <h2>Tambah Jadwal</h2>
-          <p>Buat slot tanggal dan jam yang bisa dilihat pelanggan. Jam cukur kamu tentukan sendiri; estimasinya sekitar 45 menit. Layanan lain juga diatur manual.</p>
+          <p>Atur jam buka dan tutup. Sistem akan membuat pilihan jam setiap 1 jam. Contoh: buka 12.00, tutup 21.00 akan membuat slot mulai 12.00 sampai 20.00.</p>
           <form id="slotForm">
             <label for="slotDate">Tanggal</label>
             <input id="slotDate" type="date" required>
-            <label for="slotTime">Jam</label>
-            <input id="slotTime" type="time" required>
-            <label for="slotService">Layanan</label>
-            <select id="slotService" required>
-              <option value="">Pilih layanan</option>
-              <option>Cukur</option>
-              <option>Haircolour</option>
-              <option>Keratin</option>
-              <option>Smoothing</option>
-              <option>Perming</option>
-            </select>
-            <button class="gold" type="submit">TAMBAH JAM KOSONG</button>
+            <label for="startTime">Jam mulai buka</label>
+            <input id="startTime" type="time" value="12:00" required>
+            <label for="endTime">Jam tutup</label>
+            <input id="endTime" type="time" value="21:00" required>
+            <button class="gold" type="submit">BUAT JADWAL OTOMATIS</button>
           </form>
           <div id="slotMessage" class="msg"></div>
         </section>
@@ -183,25 +176,39 @@
       event.preventDefault();
       slotMessage.textContent = '';
       const date = document.getElementById('slotDate').value;
-      const time = document.getElementById('slotTime').value;
-      const service = document.getElementById('slotService').value;
-      const same = Object.values(scheduleData[date] || {}).some(item => item.time === time && item.service === service);
-      if (same) {
-        slotMessage.textContent = 'Jam dan layanan tersebut sudah ada pada tanggal ini.';
+      const startTime = document.getElementById('startTime').value;
+      const endTime = document.getElementById('endTime').value;
+      if (!startTime || !endTime || endTime <= startTime) {
+        slotMessage.textContent = 'Jam tutup harus lebih besar dari jam mulai.';
+        slotMessage.style.color = '#a33222';
+        return;
+      }
+      const existingTimes = new Set(Object.values(scheduleData[date] || {}).map(item => item.time));
+      const startMinutes = Number(startTime.slice(0,2))*60 + Number(startTime.slice(3,5));
+      const endMinutes = Number(endTime.slice(0,2))*60 + Number(endTime.slice(3,5));
+      const newTimes = [];
+      for (let minutes = startMinutes; minutes < endMinutes; minutes += 60) {
+        const time = String(Math.floor(minutes/60)).padStart(2,'0') + ':' + String(minutes%60).padStart(2,'0');
+        if (!existingTimes.has(time)) newTimes.push(time);
+      }
+      if (!newTimes.length) {
+        slotMessage.textContent = 'Jadwal pada rentang jam tersebut sudah tersedia.';
         slotMessage.style.color = '#a33222';
         return;
       }
       try {
-        await scheduleRef.child(date).push().set({
-          time, service, status:'available', customerName:'', showName:false,
-          createdAt: firebase.database.ServerValue.TIMESTAMP
-        });
-        slotMessage.textContent = 'Jadwal kosong berhasil ditambahkan.';
+        for (const time of newTimes) {
+          await scheduleRef.child(date).push().set({
+            time, service:'Semua layanan', status:'available', customerName:'', showName:false,
+            createdAt: firebase.database.ServerValue.TIMESTAMP
+          });
+        }
+        slotMessage.textContent = newTimes.length + ' jam kosong berhasil dibuat.';
         slotMessage.style.color = '#176b35';
         document.getElementById('manageDate').value = date;
         renderAdminSchedule();
       } catch (error) {
-        slotMessage.textContent = 'Gagal menambah jadwal. Periksa aturan database Firebase.';
+        slotMessage.textContent = 'Gagal membuat jadwal. Periksa aturan database Firebase.';
         slotMessage.style.color = '#a33222';
       }
     });
