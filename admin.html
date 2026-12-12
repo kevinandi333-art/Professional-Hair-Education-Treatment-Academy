@@ -62,15 +62,16 @@
         </section>
         <section style="margin-top:28px">
           <h2>Tambah Jadwal</h2>
-          <p>Atur jam buka dan tutup. Sistem akan membuat pilihan jam setiap 1 jam. Contoh: buka 12.00, tutup 21.00 akan membuat slot mulai 12.00 sampai 20.00.</p>
+          <p>Pilih tanggal, lalu masukkan sendiri jam-jam yang ingin dibuka untuk booking pelanggan.</p>
           <form id="slotForm">
             <label for="slotDate">Tanggal</label>
             <input id="slotDate" type="date" required>
-            <label for="startTime">Jam mulai buka</label>
-            <input id="startTime" type="time" value="12:00" required>
-            <label for="endTime">Jam tutup</label>
-            <input id="endTime" type="time" value="21:00" required>
-            <button class="gold" type="submit">BUAT JADWAL OTOMATIS</button>
+            <div id="timeInputs">
+              <label>Jam tersedia</label>
+              <input class="manualTime" type="time" value="12:00" required>
+            </div>
+            <button class="light" id="addTimeBtn" type="button">+ TAMBAH JAM</button>
+            <button class="gold" type="submit">SIMPAN JADWAL</button>
           </form>
           <div id="slotMessage" class="msg"></div>
         </section>
@@ -195,27 +196,32 @@
     document.getElementById('availableBtn').addEventListener('click', () => setAvailability(true));
     document.getElementById('unavailableBtn').addEventListener('click', () => setAvailability(false));
 
+    document.getElementById('addTimeBtn').addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'time';
+      input.className = 'manualTime';
+      input.required = true;
+      input.style.marginTop = '8px';
+      document.getElementById('timeInputs').appendChild(input);
+    });
+
     document.getElementById('slotForm').addEventListener('submit', async event => {
       event.preventDefault();
       slotMessage.textContent = '';
       const date = document.getElementById('slotDate').value;
-      const startTime = document.getElementById('startTime').value;
-      const endTime = document.getElementById('endTime').value;
-      if (!startTime || !endTime || endTime <= startTime) {
-        slotMessage.textContent = 'Jam tutup harus lebih besar dari jam mulai.';
+      const chosenTimes = [...document.querySelectorAll('.manualTime')]
+        .map(input => input.value)
+        .filter(Boolean);
+      if (!date || !chosenTimes.length) {
+        slotMessage.textContent = 'Pilih tanggal dan minimal satu jam.';
         slotMessage.style.color = '#a33222';
         return;
       }
+      const uniqueTimes = [...new Set(chosenTimes)].sort();
       const existingTimes = new Set(Object.values(scheduleData[date] || {}).map(item => item.time));
-      const startMinutes = Number(startTime.slice(0,2))*60 + Number(startTime.slice(3,5));
-      const endMinutes = Number(endTime.slice(0,2))*60 + Number(endTime.slice(3,5));
-      const newTimes = [];
-      for (let minutes = startMinutes; minutes < endMinutes; minutes += 60) {
-        const time = String(Math.floor(minutes/60)).padStart(2,'0') + ':' + String(minutes%60).padStart(2,'0');
-        if (!existingTimes.has(time)) newTimes.push(time);
-      }
+      const newTimes = uniqueTimes.filter(time => !existingTimes.has(time));
       if (!newTimes.length) {
-        slotMessage.textContent = 'Jadwal pada rentang jam tersebut sudah tersedia.';
+        slotMessage.textContent = 'Semua jam tersebut sudah tersedia.';
         slotMessage.style.color = '#a33222';
         return;
       }
@@ -226,12 +232,14 @@
             createdAt: firebase.database.ServerValue.TIMESTAMP
           });
         }
-        slotMessage.textContent = newTimes.length + ' jam kosong berhasil dibuat.';
+        slotMessage.textContent = newTimes.length + ' jadwal berhasil disimpan.';
         slotMessage.style.color = '#176b35';
         document.getElementById('manageDate').value = date;
+        renderManageDateTabs();
         renderAdminSchedule();
+        document.getElementById('timeInputs').innerHTML = '<label>Jam tersedia</label><input class="manualTime" type="time" required>';
       } catch (error) {
-        slotMessage.textContent = 'Gagal membuat jadwal. Periksa aturan database Firebase.';
+        slotMessage.textContent = 'Gagal menyimpan jadwal. Periksa aturan database Firebase.';
         slotMessage.style.color = '#a33222';
       }
     });
