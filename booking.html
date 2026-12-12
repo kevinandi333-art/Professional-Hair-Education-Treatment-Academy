@@ -25,7 +25,9 @@
     .status{padding:13px;border-radius:11px;background:#f0eee9;font-weight:bold;font-size:14px;text-align:center}
     .status.available{background:#e6f4e9;color:#176b35}
     .status.unavailable{background:#fff0ed;color:#a33222}
-    .dateTabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 10px;margin:0 -2px 4px}\n    .dateTab{flex:0 0 auto;width:auto;margin:0;padding:10px 13px;border:1px solid #e6e2da;background:#f7f6f3;color:#333;border-radius:10px;font-size:12px}\n    .dateTab.active{background:#c9aa70;border-color:#c9aa70;color:#171717}\n    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}
+    .dateTabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 10px;margin:0 -2px 4px}
+    .dateTab{flex:0 0 auto;width:auto;margin:0;padding:10px 13px;border:1px solid #e6e2da;background:#f7f6f3;color:#333;border-radius:10px;font-size:12px}
+    .dateTab.active{background:#c9aa70;border-color:#c9aa70;color:#171717}\n    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}
     .slotTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
     .slotName{font-size:13px;color:#777;margin-top:4px}
     .pill{font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px;background:#e6f4e9;color:#176b35;white-space:nowrap}
@@ -58,6 +60,12 @@
       <div id="hoursInfo" class="hoursInfo" hidden></div>
       <div id="scheduleList"><div class="empty">Memuat jadwal...</div></div>
       <p class="note">Nama hanya ditampilkan jika pelanggan menyetujui. Nomor WhatsApp tidak ditampilkan.</p>
+    </section>
+    <section class="panel">
+      <h2>Butuh Bantuan?</h2>
+      <p class="desc">Jika halaman terasa lambat atau jadwal tidak muncul, coba muat ulang. Jika masih bermasalah, hubungi PZ CUT melalui WhatsApp.</p>
+      <button id="reloadBtn" type="button" style="margin-top:0">COBA MUAT ULANG</button>
+      <button id="helpWhatsappBtn" type="button" style="background:#e7eee7;margin-top:10px">BOOKING VIA WHATSAPP</button>
     </section>
     <section class="panel">
       <h2>Booking Sekarang</h2>
@@ -223,6 +231,15 @@
       scheduleEl.innerHTML = '<div class="empty">Jadwal belum dapat dimuat. Silakan hubungi PZ CUT.</div>';
     });
 
+
+    document.getElementById('reloadBtn').addEventListener('click', function() {
+      window.location.reload();
+    });
+
+    document.getElementById('helpWhatsappBtn').addEventListener('click', function() {
+      const pesanBantuan = 'Halo PZ CUT, halaman booking sedang bermasalah. Saya ingin dibantu booking melalui WhatsApp.';
+      window.location.href = 'https://wa.me/62895395037204?text=' + encodeURIComponent(pesanBantuan);
+    });
 
     document.getElementById('bookingForm').addEventListener('submit', function(event) {
       event.preventDefault();
