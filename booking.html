@@ -49,11 +49,6 @@
       <p class="tag">BOOKING ONLINE</p>
     </header>
     <section class="panel">
-      <h2>Status Hari Ini</h2>
-      <div id="availabilityStatus" class="status">Memuat status...</div>
-      <p class="note">Status diperbarui langsung oleh PZ CUT.</p>
-    </section>
-    <section class="panel">
       <h2>Jadwal Tersedia</h2>
       <p class="desc">Pilih hari ini atau besok. Jadwal besok hanya muncul jika sudah disiapkan oleh PZ CUT.</p>
       <div id="dateTabs" class="dateTabs"></div>
@@ -109,7 +104,6 @@
     };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
-    const statusEl = document.getElementById('availabilityStatus');
     const dateEl = document.getElementById('tanggal');
     const slotEl = document.getElementById('jam');
     const scheduleEl = document.getElementById('scheduleList');
@@ -165,17 +159,8 @@
     db.ref('availability').on('value', snapshot => {
       const data = snapshot.val();
       closedDates = data && data.closedDates ? data.closedDates : {};
-      statusEl.className = 'status';
-      if (!data || typeof data.available !== 'boolean') {
-        statusEl.textContent = 'Status belum diperbarui — silakan hubungi WhatsApp';
-      } else if (data.available) {
-        statusEl.textContent = 'BISA MENERIMA BOOKING HARI INI';
-        statusEl.classList.add('available');
-      } else {
-        statusEl.textContent = 'BELUM BISA MENERIMA BOOKING HARI INI';
-        statusEl.classList.add('unavailable');
-      }
-    }, () => { statusEl.textContent = 'Status tidak dapat dimuat — silakan hubungi WhatsApp'; });
+      renderSchedule();
+    });
 
     function renderSchedule() {
       const date = dateEl.value;
