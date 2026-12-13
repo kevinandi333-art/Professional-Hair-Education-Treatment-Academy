@@ -59,19 +59,10 @@
       </div>
       <div id="dashboard">
         <details class="adminDetails">
-          <summary>1. Atur Booking per Tanggal</summary>
-          <p>Pilih satu tanggal untuk membuka atau menutup booking tanggal tersebut saja.</p>
-          <label for="controlDate">Pilih tanggal</label>
-          <input id="controlDate" type="date">
-          <button class="red" id="closeBookingBtn" type="button">TUTUP BOOKING TANGGAL INI</button>
-          <button class="gold" id="openBookingBtn" type="button">BUKA BOOKING TANGGAL INI</button>
-        </details>
-
-        <details class="adminDetails">
-          <summary>2. Tambah Jadwal</summary>
-          <p>Pilih tanggal dan jam yang ingin tersedia untuk pelanggan.</p>
+          <summary>1. Atur Jadwal Booking</summary>
+          <p>Pilih sendiri tanggal yang ingin kamu atur. Jam yang disimpan akan langsung menjadi pilihan pada tanggal yang sama di halaman booking pelanggan.</p>
           <form id="slotForm">
-            <label for="slotDate">Tanggal</label>
+            <label for="slotDate">Tanggal booking</label>
             <input id="slotDate" type="date" required>
             <div id="timeInputs">
               <label>Jam tersedia</label>
@@ -81,6 +72,10 @@
             <button class="gold" type="submit">SIMPAN JADWAL</button>
           </form>
           <div id="slotMessage" class="msg"></div>
+          <hr style="border:0;border-top:1px solid #e6e2da;margin:18px 0">
+          <p>Pengaturan ini hanya berlaku untuk tanggal yang kamu pilih di atas.</p>
+          <button class="red" id="closeBookingBtn" type="button">TUTUP BOOKING TANGGAL INI</button>
+          <button class="gold" id="openBookingBtn" type="button">BUKA BOOKING TANGGAL INI</button>
         </details>
 
         <details class="adminDetails">
@@ -160,13 +155,8 @@ manageDate.addEventListener('change', renderAdminSchedule);
       }
     });
 
-    const controlDate = document.getElementById('controlDate');
-    const controlDate = document.getElementById('controlDate');
-    controlDate.min = today;
-    controlDate.value = today;
-
     document.getElementById('closeBookingBtn').addEventListener('click', async () => {
-      const date = controlDate.value;
+      const date = document.getElementById('slotDate').value;
       if (!date || !confirm('Tutup booking hanya untuk tanggal ' + date + '?')) return;
       try {
         await statusRef.child('closedDates').child(date).set(true);
@@ -179,11 +169,10 @@ manageDate.addEventListener('change', renderAdminSchedule);
     });
 
     document.getElementById('openBookingBtn').addEventListener('click', async () => {
-      const date = controlDate.value;
+      const date = document.getElementById('slotDate').value;
       if (!date || !confirm('Buka booking hanya untuk tanggal ' + date + '?')) return;
       try {
         await statusRef.child('closedDates').child(date).remove();
-        renderBookingControlStatus();
         adminMessage.textContent = 'Booking tanggal ' + date + ' berhasil dibuka.';
         adminMessage.style.color = '#176b35';
       } catch (error) {
