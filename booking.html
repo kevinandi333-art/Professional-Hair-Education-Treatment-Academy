@@ -115,6 +115,7 @@
     const scheduleEl = document.getElementById('scheduleList');
     const submitBtn = document.getElementById('submitBtn');
     let allSchedule = {};
+    let closedDates = {};
 
     function formatLocalDate(date) {
       return new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -152,6 +153,7 @@
 
     db.ref('availability').on('value', snapshot => {
       const data = snapshot.val();
+      closedDates = data && data.closedDates ? data.closedDates : {};
       statusEl.className = 'status';
       if (!data || typeof data.available !== 'boolean') {
         statusEl.textContent = 'Status belum diperbarui — silakan hubungi WhatsApp';
@@ -170,7 +172,8 @@
       entries.sort((a,b) => (a.time || '').localeCompare(b.time || ''));
       scheduleEl.innerHTML = '';
       slotEl.innerHTML = '<option value="">Pilih jam kosong</option>';
-      const available = entries.filter(item => item.status !== 'booked');
+      const isDateClosed = closedDates[date] === true;
+      const available = isDateClosed ? [] : entries.filter(item => item.status !== 'booked');
       const hoursInfo = document.getElementById('hoursInfo');
       if (entries.length) {
         const times = entries.map(item => item.time).filter(Boolean).sort();
@@ -198,10 +201,12 @@
         return;
       }
       submitBtn.disabled = available.length === 0;
-      if (available.length === 0) {
+      if (isDateClosed || available.length === 0) {
         const notice = document.createElement('div');
         notice.className = 'fullNotice';
-        notice.textContent = 'Mohon maaf, seluruh slot pada tanggal ini sudah penuh. Silakan pilih hari BESOK jika tersedia, atau hubungi PZ CUT melalui WhatsApp untuk menanyakan jadwal berikutnya. Terima kasih.';
+        notice.textContent = isDateClosed
+          ? 'Mohon maaf, booking untuk tanggal ini sedang ditutup oleh PZ CUT. Silakan pilih tanggal lain atau hubungi kami melalui WhatsApp. Terima kasih.'
+          : 'Mohon maaf, seluruh slot pada tanggal ini sudah penuh. Silakan pilih hari BESOK jika tersedia, atau hubungi PZ CUT melalui WhatsApp untuk menanyakan jadwal berikutnya. Terima kasih.';
         scheduleEl.appendChild(notice);
       }
       entries.forEach(item => {
@@ -255,7 +260,7 @@
       const tanggal = dateEl.value;
       const selectedId = slotEl.value;
       const item = (allSchedule[tanggal] || {})[selectedId];
-      if (!item || item.status === 'booked') {
+      if (closedDates[tanggal] === true || !item || item.status === 'booked') {
         alert('Jadwal ini sudah tidak tersedia. Silakan pilih jam lain.');
         renderSchedule();
         return;
