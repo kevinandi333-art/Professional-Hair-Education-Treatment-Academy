@@ -27,7 +27,8 @@
     .status.unavailable{background:#fff0ed;color:#a33222}
     .dateTabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 10px;margin:0 -2px 4px}
     .dateTab{flex:0 0 auto;width:auto;margin:0;padding:10px 13px;border:1px solid #e6e2da;background:#f7f6f3;color:#333;border-radius:10px;font-size:12px}
-    .dateTab.active{background:#c9aa70;border-color:#c9aa70;color:#171717}\n    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}.slot.booked{background:#f7f6f3;border-color:#e8c9c3}
+    .dateTab.active{background:#c9aa70;border-color:#c9aa70;color:#171717}
+    .slot{border:1px solid #e6e2da;border-radius:11px;padding:12px;margin-top:9px}.slot.booked{background:#fff0ed;border:2px solid #d96b5f}.slot.booked strong{color:#a33222}.pill.full{background:#a33222;color:#fff;padding:6px 10px;font-size:11px;letter-spacing:.3px}
     .slotTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
     .slotName{font-size:13px;color:#777;margin-top:4px}
     .pill{font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px;background:#e6f4e9;color:#176b35;white-space:nowrap}
@@ -214,7 +215,7 @@
         time.textContent = item.time || '--:--';
         const badge = document.createElement('span');
         badge.className = item.status === 'booked' ? 'pill full' : 'pill';
-        badge.textContent = item.status === 'booked' ? 'SUDAH TERISI' : 'KOSONG';
+        badge.textContent = item.status === 'booked' ? 'SUDAH TERISI · TIDAK BISA DIPILIH' : 'KOSONG · BISA DIPILIH';
         top.append(time,badge);
         card.appendChild(top);
         const service = document.createElement('div');
