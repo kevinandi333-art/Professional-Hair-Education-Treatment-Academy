@@ -165,7 +165,6 @@ manageDate.addEventListener('change', renderAdminSchedule);
     controlDate.min = today;
     controlDate.value = today;
 
-    controlDate.addEventListener('change', () => {});
     document.getElementById('closeBookingBtn').addEventListener('click', async () => {
       const date = controlDate.value;
       if (!date || !confirm('Tutup booking hanya untuk tanggal ' + date + '?')) return;
