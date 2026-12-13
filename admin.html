@@ -97,7 +97,8 @@
             <summary>Lihat dan kelola jadwal</summary>
             <p>Pilih tanggal untuk melihat, mengubah status, menambahkan nama pelanggan, atau menghapus slot.</p>
             <div id="manageDateTabs" class="dateTabs"></div>
-            <input id="manageDate" type="hidden">
+            <label for="manageDate">Pilih tanggal jadwal</label>
+<input id="manageDate" type="date">
             <div id="adminSchedule"><p>Memuat jadwal...</p></div>
           </details>
         </section>
@@ -140,7 +141,9 @@
     document.getElementById('slotDate').value = today;
     manageDate.value = today;
     const tomorrowDate = (() => { const d = new Date(); d.setDate(d.getDate()+1); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); })();
-    function renderManageDateTabs() {
+    manageDate.min = today;
+manageDate.value = today;
+manageDate.addEventListener('change', renderAdminSchedule);
       const tabs = document.getElementById('manageDateTabs');
       tabs.innerHTML = '';
       [
@@ -153,13 +156,13 @@
         button.textContent = option.label;
         button.addEventListener('click', () => {
           manageDate.value = option.date;
-          renderManageDateTabs();
+          
           renderAdminSchedule();
         });
         tabs.appendChild(button);
       });
     }
-    renderManageDateTabs();
+    
 
     auth.onAuthStateChanged(user => {
       login.style.display = user ? 'none' : 'block';
@@ -298,7 +301,7 @@
         slotMessage.textContent = newTimes.length + ' jadwal berhasil disimpan.';
         slotMessage.style.color = '#176b35';
         document.getElementById('manageDate').value = date;
-        renderManageDateTabs();
+        
         renderAdminSchedule();
         document.getElementById('timeInputs').innerHTML = '<label>Jam tersedia</label><input class="manualTime" type="time" required>';
       } catch (error) {
@@ -428,7 +431,7 @@
               changes[date + '/' + item.id] = null;
               await scheduleRef.update(changes);
               manageDate.value = newDate;
-              renderManageDateTabs();
+              
               renderAdminSchedule();
             }
             adminMessage.textContent = 'Data pelanggan berhasil diperbarui.';
