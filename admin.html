@@ -34,6 +34,12 @@
     .dateTabs{display:flex;gap:8px;margin:12px 0}
     .dateTab{flex:1;background:#eeeae2;color:#171717;margin:0}
     .dateTab.active{background:#c9aa70;color:#171717}
+    .adminDetails{margin-top:14px;border:1px solid #e6e2da;border-radius:12px;padding:14px;background:#fff}
+    .adminDetails summary{font-size:15px;font-weight:bold;cursor:pointer;list-style:none}
+    .adminDetails summary::-webkit-details-marker{display:none}
+    .adminDetails summary:after{content:"＋";float:right;color:#9b7b43}
+    .adminDetails[open] summary:after{content:"−"}
+    .adminDetails h2{display:none}
   </style>
 </head>
 <body>
@@ -61,7 +67,9 @@
           <button class="red" id="unavailableBtn">BELUM BISA HARI INI</button>
         </section>
         <section style="margin-top:28px">
-          <h2>Kontrol Booking per Tanggal</h2>
+          <h2>Jadwal</h2>
+          <details class="adminDetails">
+            <summary>Kontrol booking per tanggal</summary>
           <p>Pilih tanggal yang ingin kamu tutup atau buka. Perubahan hanya dilakukan saat tombol ditekan.</p>
           <label for="controlDate">Tanggal booking</label>
           <input id="controlDate" type="date" min="${today}" value="${today}">
@@ -69,8 +77,9 @@
           <button class="red" id="closeBookingBtn" type="button">FULL BOOKING / TUTUP BOOKING</button>
           <button class="gold" id="openBookingBtn" type="button">BUKA BOOKING</button>
         </section>
-        <section style="margin-top:28px">
-          <h2>Tambah Jadwal</h2>
+                  </details>
+          <details class="adminDetails">
+            <summary>Tambah jam tersedia</summary>
           <p>Pilih tanggal, lalu masukkan sendiri jam-jam yang ingin dibuka untuk booking pelanggan.</p>
           <form id="slotForm">
             <label for="slotDate">Tanggal</label>
@@ -84,12 +93,15 @@
           </form>
           <div id="slotMessage" class="msg"></div>
         </section>
-        <section style="margin-top:28px">
-          <h2>Kelola Jadwal</h2>
+                  </details>
+          <details class="adminDetails" open>
+            <summary>Lihat dan kelola jadwal</summary>
           <p>Pilih tanggal untuk melihat, mengubah status, menambahkan nama pelanggan, atau menghapus slot.</p>
           <div id="manageDateTabs" class="dateTabs"></div>
           <input id="manageDate" type="hidden">
           <div id="adminSchedule"><p>Memuat jadwal...</p></div>
+        </section>
+          </details>
         </section>
         <button class="light" id="logoutBtn">KELUAR</button>
         <div id="adminMessage" class="msg"></div>
