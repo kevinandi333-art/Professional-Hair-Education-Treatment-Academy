@@ -202,6 +202,7 @@ manageDate.addEventListener('change', renderAdminSchedule);
 
     const controlDate = document.getElementById('controlDate');
     const bookingControlStatus = document.getElementById('bookingControlStatus');
+    controlDate.value = today;
     function renderBookingControlStatus() {
       statusRef.child('closedDates').child(controlDate.value).once('value').then(snapshot => {
         const isClosed = snapshot.val() === true;
