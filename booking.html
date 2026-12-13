@@ -131,18 +131,29 @@
     function renderDateTabs() {
       const tabsEl = document.getElementById('dateTabs');
       tabsEl.innerHTML = '';
-      const days = [{value:localToday,label:'HARI INI'}];
-      const tomorrowEntries = Object.keys(allSchedule[localTomorrow] || {});
-      if (tomorrowEntries.length > 0) days.push({value:localTomorrow,label:'BESOK'});
-      if (dateEl.value === localTomorrow && tomorrowEntries.length === 0) dateEl.value = localToday;
-      days.forEach(day => {
+
+      // Tampilkan hari ini dan semua tanggal mendatang yang sudah dibuat admin.
+      const futureDates = Object.keys(allSchedule)
+        .filter(date => date >= localToday && Object.keys(allSchedule[date] || {}).length > 0)
+        .sort();
+      const visibleDates = [...new Set([localToday, ...futureDates])];
+
+      if (!visibleDates.includes(dateEl.value)) dateEl.value = localToday;
+
+      visibleDates.forEach(value => {
+        const date = new Date(value + 'T00:00:00');
+        const label = value === localToday
+          ? 'HARI INI'
+          : value === localTomorrow
+            ? 'BESOK'
+            : date.toLocaleDateString('id-ID',{weekday:'short'}).toUpperCase();
+
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'dateTab' + (dateEl.value === day.value ? ' active' : '');
-        const date = new Date(day.value + 'T00:00:00');
-        button.textContent = day.label + ' · ' + date.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+        button.className = 'dateTab' + (dateEl.value === value ? ' active' : '');
+        button.textContent = label + ' · ' + date.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
         button.addEventListener('click', () => {
-          dateEl.value = day.value;
+          dateEl.value = value;
           renderDateTabs();
           renderSchedule();
         });
