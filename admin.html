@@ -136,32 +136,14 @@
     let scheduleData = {};
 
     const now = new Date();
-    const today = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-    document.getElementById('slotDate').min = today;
-    document.getElementById('slotDate').value = today;
-    manageDate.value = today;
-    const tomorrowDate = (() => { const d = new Date(); d.setDate(d.getDate()+1); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); })();
-    manageDate.min = today;
+const today = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+document.getElementById('slotDate').min = today;
+document.getElementById('slotDate').value = today;
+
+manageDate.min = today;
 manageDate.value = today;
 manageDate.addEventListener('change', renderAdminSchedule);
-      const tabs = document.getElementById('manageDateTabs');
-      tabs.innerHTML = '';
-      [
-        {date: today, label: 'HARI INI'},
-        {date: tomorrowDate, label: 'BESOK'}
-      ].forEach(option => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'dateTab' + (manageDate.value === option.date ? ' active' : '');
-        button.textContent = option.label;
-        button.addEventListener('click', () => {
-          manageDate.value = option.date;
-          
-          renderAdminSchedule();
-        });
-        tabs.appendChild(button);
-      });
-    }
     
 
     auth.onAuthStateChanged(user => {
