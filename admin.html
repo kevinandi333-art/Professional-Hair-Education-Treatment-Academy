@@ -59,49 +59,42 @@
       </div>
       <div id="dashboard">
         <details class="adminDetails">
-          <summary>Ketersediaan hari ini</summary>
-          <section>
+          <summary>1. Atur Booking</summary>
+          <p>Atur apakah booking dibuka atau ditutup.</p>
           <div id="currentStatus" class="status">Memuat status...</div>
-          <button class="gold" id="availableBtn">BISA MENERIMA BOOKING HARI INI</button>
-          <button class="red" id="unavailableBtn">BELUM BISA HARI INI</button>
-          </section>
+          <button class="gold" id="availableBtn">BUKA BOOKING HARI INI</button>
+          <button class="red" id="unavailableBtn">TUTUP BOOKING HARI INI</button>
+          <label for="controlDate">Atur booking tanggal lain</label>
+          <input id="controlDate" type="date">
+          <div id="bookingControlStatus" class="status">Memuat status...</div>
+          <button class="red" id="closeBookingBtn" type="button">TUTUP BOOKING TANGGAL INI</button>
+          <button class="gold" id="openBookingBtn" type="button">BUKA BOOKING TANGGAL INI</button>
         </details>
-        <section style="margin-top:28px">
-          <h2>Jadwal</h2>
-          <p>Atur tanggal, tambahkan jam, dan kelola semua slot dari satu tempat.</p>
-          <details class="adminDetails">
-            <summary>Kontrol booking per tanggal</summary>
-            <p>Pilih tanggal yang ingin kamu tutup atau buka. Perubahan hanya dilakukan saat tombol ditekan.</p>
-            <label for="controlDate">Tanggal booking</label>
-            <input id="controlDate" type="date">
-            <div id="bookingControlStatus" class="status">Memuat status...</div>
-            <button class="red" id="closeBookingBtn" type="button">FULL BOOKING / TUTUP BOOKING</button>
-            <button class="gold" id="openBookingBtn" type="button">BUKA BOOKING</button>
-          </details>
-          <details class="adminDetails">
-            <summary>Tambah jam tersedia</summary>
-            <p>Pilih tanggal, lalu masukkan jam yang ingin dibuka untuk booking pelanggan.</p>
-            <form id="slotForm">
-              <label for="slotDate">Tanggal</label>
-              <input id="slotDate" type="date" required>
-              <div id="timeInputs">
-                <label>Jam tersedia</label>
-                <input class="manualTime" type="time" value="12:00" required>
-              </div>
-              <button class="light" id="addTimeBtn" type="button">+ TAMBAH JAM</button>
-              <button class="gold" type="submit">SIMPAN JADWAL</button>
-            </form>
-            <div id="slotMessage" class="msg"></div>
-          </details>
-          <details class="adminDetails" open>
-            <summary>Lihat dan kelola jadwal</summary>
-            <p>Pilih tanggal untuk melihat, mengubah status, menambahkan nama pelanggan, atau menghapus slot.</p>
-            <div id="manageDateTabs" class="dateTabs"></div>
-            <label for="manageDate">Pilih tanggal jadwal</label>
-<input id="manageDate" type="date">
-            <div id="adminSchedule"><p>Memuat jadwal...</p></div>
-          </details>
-        </section>
+
+        <details class="adminDetails">
+          <summary>2. Tambah Jadwal</summary>
+          <p>Pilih tanggal dan jam yang ingin tersedia untuk pelanggan.</p>
+          <form id="slotForm">
+            <label for="slotDate">Tanggal</label>
+            <input id="slotDate" type="date" required>
+            <div id="timeInputs">
+              <label>Jam tersedia</label>
+              <input class="manualTime" type="time" value="12:00" required>
+            </div>
+            <button class="light" id="addTimeBtn" type="button">+ TAMBAH JAM</button>
+            <button class="gold" type="submit">SIMPAN JADWAL</button>
+          </form>
+          <div id="slotMessage" class="msg"></div>
+        </details>
+
+        <details class="adminDetails">
+          <summary>3. Kelola Pelanggan</summary>
+          <p>Pilih tanggal untuk melihat atau mengubah booking pelanggan.</p>
+          <div id="manageDateTabs" class="dateTabs"></div>
+          <label for="manageDate">Pilih tanggal</label>
+          <input id="manageDate" type="date">
+          <div id="adminSchedule"><p>Memuat jadwal...</p></div>
+        </details>
         <button class="light" id="logoutBtn">KELUAR</button>
         <div id="adminMessage" class="msg"></div>
       </div>
