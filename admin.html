@@ -263,7 +263,11 @@ manageDate.addEventListener('change', renderAdminSchedule);
         const serviceLabel = document.createElement('label');
         serviceLabel.textContent = 'Layanan pelanggan';
         const serviceInput = document.createElement('select');
-        ['Semua layanan','Cukur','Haircolour','Keratin','Smoothing','Perming'].forEach(serviceName => {
+        const serviceOptions = ['Semua layanan','Cukur','Haircolour','Keratin','Perming'];
+        if (item.service === 'Smoothing') {
+          serviceOptions.push('Smoothing');
+        }
+        serviceOptions.forEach(serviceName => {
           const option = document.createElement('option');
           option.value = serviceName;
           option.textContent = serviceName;
