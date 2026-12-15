@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -28,6 +27,10 @@ th{color:#777}
 .red{color:#c62828}
 .history{overflow-x:auto}
 footer{text-align:center;color:#888;font-size:12px;margin:25px}
+#app{display:none}
+.message{font-size:13px;color:#b42318;min-height:18px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topline button{width:auto;padding:9px 13px;margin:0}
 </style>
 </head>
 <body>
@@ -37,144 +40,156 @@ footer{text-align:center;color:#888;font-size:12px;margin:25px}
 <p>Dashboard Keuangan</p>
 </header>
 
+<section class="card" id="loginPanel">
+<h3>Login Admin</h3>
+<p style="color:#777;font-size:13px">Gunakan email dan password yang sama dengan Admin PZ CUT.</p>
+<form id="loginForm">
+<label>Email admin</label>
+<input type="email" id="email" autocomplete="username" required>
+<label>Password</label>
+<input type="password" id="password" autocomplete="current-password" required>
+<button type="submit">MASUK</button>
+</form>
+<div class="message" id="loginMessage"></div>
+</section>
+
+<div id="app">
+<div class="topline"><strong>Catatan Keuangan PZ CUT</strong><button type="button" id="logoutBtn">KELUAR</button></div>
 <div class="cards">
-<div class="card">
-<small>Total Pemasukan</small>
-<h2 class="green" id="income">Rp0</h2>
-</div>
-<div class="card">
-<small>Total Pengeluaran</small>
-<h2 class="red" id="expense">Rp0</h2>
-</div>
-<div class="card balance">
-<small>Saldo / Keuntungan Bersih</small>
-<h2 id="balance">Rp0</h2>
-</div>
+<div class="card"><small>Total Pemasukan</small><h2 class="green" id="income">Rp0</h2></div>
+<div class="card"><small>Total Pengeluaran</small><h2 class="red" id="expense">Rp0</h2></div>
+<div class="card balance"><small>Saldo / Keuntungan Bersih</small><h2 id="balance">Rp0</h2></div>
 </div>
 
 <div class="card">
 <h3>Tambah Transaksi</h3>
 <form id="form">
-<label>Tanggal</label>
-<input type="date" id="date" required>
-
+<label>Tanggal</label><input type="date" id="date" required>
 <label>Jenis Transaksi</label>
-<select id="type">
-<option value="income">Pemasukan</option>
-<option value="expense">Pengeluaran</option>
-</select>
-
-<label>Keterangan</label>
-<input id="note" placeholder="Contoh: Cukur rambut" required>
-
-<label>Jumlah (Rp)</label>
-<input type="number" id="amount" placeholder="Contoh: 40000" min="1" required>
-
+<select id="type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select>
+<label>Keterangan</label><input id="note" placeholder="Contoh: Cukur rambut" required>
+<label>Jumlah (Rp)</label><input type="number" id="amount" placeholder="Contoh: 40000" min="1" required>
 <button type="submit">+ Simpan Transaksi</button>
 </form>
+<div class="message" id="saveMessage"></div>
 </div>
 
 <div class="card">
 <h3>Riwayat Transaksi</h3>
-<div class="history">
-<table>
-<thead>
-<tr>
-<th>Tanggal</th>
-<th>Keterangan</th>
-<th>Jenis</th>
-<th>Jumlah</th>
-<th></th>
-</tr>
-</thead>
+<div class="history"><table>
+<thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th></th></tr></thead>
 <tbody id="history"></tbody>
-</table>
-</div>
+</table></div>
 <p id="empty" style="color:#888;text-align:center">Belum ada transaksi.</p>
 </div>
-
-<footer>PZ CUT • Catatan Keuangan Pribadi Usaha</footer>
+</div>
+<footer>PZ CUT • Catatan Keuangan Usaha</footer>
 </main>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-const key="pzcut_finance_data";
-let transactions=JSON.parse(localStorage.getItem(key)||"[]");
+const firebaseConfig = {
+ apiKey:"AIzaSyBkgZN06S98rYd2pxcBLjrZ6AxsvW8XEs8",
+ authDomain:"pz-cut.firebaseapp.com",
+ databaseURL:"https://pz-cut-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"pz-cut",
+ storageBucket:"pz-cut.firebasestorage.app",
+ messagingSenderId:"406984073487",
+ appId:"1:406984073487:web:9778730fba5310b3679e7a",
+ measurementId:"G-3DS1WXRP7F"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+const financeRef=db.ref("financeTransactions");
+let transactions=[];
+let currentUser=null;
 
-const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
+const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const dateInput=document.getElementById("date");
-dateInput.value=new Date().toISOString().slice(0,10);
-
-function save(){
-localStorage.setItem(key,JSON.stringify(transactions));
-render();
+function localToday(){
+ const d=new Date();
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
+dateInput.value=localToday();
+
+auth.onAuthStateChanged(user=>{
+ currentUser=user;
+ document.getElementById("loginPanel").style.display=user?"none":"block";
+ document.getElementById("app").style.display=user?"block":"none";
+ if(user){
+  financeRef.off();
+  financeRef.on("value",snapshot=>{
+   const data=snapshot.val()||{};
+   transactions=Object.entries(data).map(([id,t])=>({id,...t}));
+   render();
+  },error=>{
+   document.getElementById("saveMessage").textContent="Tidak bisa membaca data. Periksa aturan akses Firebase.";
+  });
+ }else{
+  financeRef.off();
+  transactions=[];
+ }
+});
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("loginMessage");
+ msg.textContent="";
+ try{
+  await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);
+ }catch(error){msg.textContent="Login gagal. Periksa email dan password Admin PZ CUT.";}
+});
+document.getElementById("logoutBtn").addEventListener("click",()=>auth.signOut());
 
 function render(){
-let income=0,expense=0;
-transactions.forEach(t=>{
-if(t.type==="income")income+=t.amount;
-else expense+=t.amount;
-});
-
-document.getElementById("income").textContent=rupiah(income);
-document.getElementById("expense").textContent=rupiah(expense);
-document.getElementById("balance").textContent=rupiah(income-expense);
-
-const body=document.getElementById("history");
-body.innerHTML="";
-
-const sorted=[...transactions].sort((a,b)=>b.date.localeCompare(a.date));
-
-sorted.forEach(t=>{
-const tr=document.createElement("tr");
-const values=[
-t.date,
-t.note,
-t.type==="income"?"Masuk":"Keluar",
-(t.type==="income"?"+":"-")+rupiah(t.amount)
-];
-values.forEach((v,i)=>{
-const td=document.createElement("td");
-td.textContent=v;
-if(i===3)td.className=t.type==="income"?"green":"red";
-tr.appendChild(td);
-});
-const td=document.createElement("td");
-const btn=document.createElement("button");
-btn.textContent="Hapus";
-btn.className="delete";
-btn.onclick=()=>{
-if(confirm("Hapus transaksi ini?")){
-transactions=transactions.filter(x=>x.id!==t.id);
-save();
-}
-};
-td.appendChild(btn);
-tr.appendChild(td);
-body.appendChild(tr);
-});
-
-document.getElementById("empty").style.display=sorted.length?"none":"block";
+ let income=0,expense=0;
+ transactions.forEach(t=>{if(t.type==="income")income+=Number(t.amount||0);else expense+=Number(t.amount||0);});
+ document.getElementById("income").textContent=rupiah(income);
+ document.getElementById("expense").textContent=rupiah(expense);
+ document.getElementById("balance").textContent=rupiah(income-expense);
+ const body=document.getElementById("history");
+ body.innerHTML="";
+ const sorted=[...transactions].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ sorted.forEach(t=>{
+  const tr=document.createElement("tr");
+  [t.date||"",t.note||"",t.type==="income"?"Masuk":"Keluar",(t.type==="income"?"+":"-")+rupiah(t.amount)].forEach((v,i)=>{
+   const td=document.createElement("td");td.textContent=v;
+   if(i===3)td.className=t.type==="income"?"green":"red";
+   tr.appendChild(td);
+  });
+  const td=document.createElement("td"),btn=document.createElement("button");
+  btn.textContent="Hapus";btn.className="delete";
+  btn.onclick=async()=>{
+   if(!confirm("Hapus transaksi ini?"))return;
+   try{await financeRef.child(t.id).remove();}
+   catch(error){document.getElementById("saveMessage").textContent="Gagal menghapus. Periksa akses Firebase.";}
+  };
+  td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+ });
+ document.getElementById("empty").style.display=sorted.length?"none":"block";
 }
 
-document.getElementById("form").addEventListener("submit",e=>{
-e.preventDefault();
-const amount=Number(document.getElementById("amount").value);
-if(amount<=0)return;
-
-transactions.push({
-id:Date.now().toString(),
-date:dateInput.value,
-type:document.getElementById("type").value,
-note:document.getElementById("note").value.trim(),
-amount
+document.getElementById("form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentUser)return;
+ const amount=Number(document.getElementById("amount").value);
+ const note=document.getElementById("note").value.trim();
+ if(amount<=0||!note)return;
+ const msg=document.getElementById("saveMessage");msg.textContent="";
+ try{
+  await financeRef.push().set({
+   date:dateInput.value,
+   type:document.getElementById("type").value,
+   note,
+   amount,
+   createdAt:firebase.database.ServerValue.TIMESTAMP
+  });
+  e.target.reset();dateInput.value=localToday();
+ }catch(error){msg.textContent="Gagal menyimpan transaksi. Periksa aturan akses Firebase.";}
 });
-
-save();
-e.target.reset();
-dateInput.value=new Date().toISOString().slice(0,10);
-});
-
 render();
 </script>
 </body>
