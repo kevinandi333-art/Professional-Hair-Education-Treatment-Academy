@@ -1,76 +1,181 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#151515">
 <title>Keuangan PZ CUT</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f3f0;color:#191919;font-family:Arial,Helvetica,sans-serif;line-height:1.45}.wrap{max-width:620px;margin:auto;padding:20px 14px 40px}header{text-align:center;padding:18px 8px 22px}h1{font-size:30px;letter-spacing:3px;margin:0}.sub{font-size:11px;letter-spacing:3px;color:#777;margin:3px 0}.tag{font-size:13px;color:#777;margin:14px 0 0}.panel{background:#fff;border:1px solid #e5e1d9;border-radius:16px;padding:17px;margin:0 0 13px;box-shadow:0 2px 8px #00000008}h2{font-size:18px;margin:0 0 5px}.muted{color:#777;font-size:12px;margin:0 0 13px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 5px}input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #d8d4cc;border-radius:10px;background:#fff;color:#191919}button{border:0;border-radius:10px;padding:12px 14px;background:#c9aa70;color:#171717;font-weight:bold;cursor:pointer}button.secondary{background:#eeeae2}button.danger{background:#fff0ed;color:#a33222}button:disabled{opacity:.45}.full{width:100%;margin-top:12px}.hidden{display:none!important}.msg{font-size:13px;padding:10px;border-radius:9px;background:#f5f2eb;margin-top:10px;white-space:pre-wrap}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#f7f6f3;border:1px solid #e8e4dc;border-radius:12px;padding:12px}.stat small{display:block;color:#777;font-size:11px}.stat strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}.income{color:#176b35}.expense{color:#a33222}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.transaction{border-top:1px solid #eeeae2;padding:12px 0}.transaction:first-child{border-top:0}.tx-top{display:flex;justify-content:space-between;gap:8px}.tx-title{font-weight:bold;font-size:14px}.tx-meta{font-size:11px;color:#777;margin-top:3px}.tx-amount{font-weight:bold;white-space:nowrap}.tx-actions{display:flex;gap:7px;margin-top:8px}.tx-actions button{font-size:11px;padding:7px 10px}.foot{text-align:center;color:#999;font-size:11px;padding:10px}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;color:#222;font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto;padding:18px}
+header{background:#171717;color:white;padding:24px;border-radius:16px;margin-bottom:18px}
+header h1{margin:0 0 6px;font-size:25px}
+header p{margin:0;color:#ccc}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:13px;margin-bottom:12px}
+.card small{color:#777}
+.card h2{font-size:20px;margin:10px 0 0;overflow-wrap:anywhere}
+.balance{grid-column:span 2;background:#e8eee9}
+h3{margin:5px 0 15px}
+input,select,button{width:100%;padding:13px;border-radius:9px;border:1px solid #ddd;font-size:15px;margin:6px 0 12px}
+button{background:#171717;color:white;border:0;font-weight:bold;cursor:pointer}
+.delete{background:#b42318;padding:8px;margin:0;width:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 5px;border-bottom:1px solid #eee}
+th{color:#777}
+.green{color:#16803c}
+.red{color:#c62828}
+.history{overflow-x:auto}
+footer{text-align:center;color:#888;font-size:12px;margin:25px}
 </style>
 </head>
 <body>
-<main class="wrap">
-<header><h1>PZ CUT</h1><p class="sub">BARBER HOME</p><p class="tag">KEUANGAN USAHA</p></header>
-<section class="panel" id="loginPanel">
-<h2>Masuk ke Keuangan PZ CUT</h2><p class="muted">Gunakan akun pemilik yang sudah terdaftar.</p>
-<label for="email">Email</label><input id="email" type="email" value="kevinandi333@gmail.com" autocomplete="username">
-<label for="password">Kata sandi Firebase</label><input id="password" type="password" autocomplete="current-password">
-<button class="full" id="loginBtn">MASUK</button><div class="msg hidden" id="loginMsg"></div>
-</section>
-<section class="panel hidden" id="pinPanel">
-<h2 id="pinTitle">Buat PIN 6 digit</h2><p class="muted" id="pinDesc">PIN menjadi kunci tambahan di perangkat ini. Jangan bagikan PIN kepada siapa pun.</p>
-<label for="pinInput">PIN 6 digit</label><input id="pinInput" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Masukkan 6 digit PIN">
-<button class="full" id="pinBtn">LANJUT</button><div class="msg hidden" id="pinMsg"></div>
-</section>
-<div id="app" class="hidden">
-<section class="panel"><div class="row" style="align-items:center"><div style="flex:2"><h2>Ringkasan Keuangan</h2><p class="muted" style="margin:3px 0 0">Khusus usaha PZ CUT</p></div><button class="secondary" id="logoutBtn">KELUAR</button></div>
-<label for="monthFilter">Laporan bulan</label><input id="monthFilter" type="month">
-<div class="stats" style="margin-top:12px">
-<div class="stat"><small>Total pemasukan</small><strong class="income" id="totalIncome">Rp0</strong></div>
-<div class="stat"><small>Total pengeluaran</small><strong class="expense" id="totalExpense">Rp0</strong></div>
-<div class="stat"><small>Keuntungan bersih</small><strong id="netProfit">Rp0</strong></div>
-<div class="stat"><small>Jumlah transaksi</small><strong id="txCount">0</strong></div>
-</div></section>
-<section class="panel"><h2>Tambah transaksi</h2><p class="muted">Catat setiap uang masuk atau keluar dari usaha.</p>
-<div class="row"><div><label for="type">Jenis</label><select id="type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div><div><label for="date">Tanggal</label><input id="date" type="date"></div></div>
-<label for="category">Kategori</label><select id="category"><option>Jasa cukur</option><option>Hair treatment</option><option>Penjualan produk</option><option>Peralatan</option><option>Produk rambut</option><option>Listrik / internet</option><option>Operasional</option><option>Lainnya</option></select>
-<label for="amount">Nominal (rupiah)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 40000">
-<label for="note">Keterangan (opsional)</label><input id="note" type="text" maxlength="100" placeholder="Contoh: Cukur pelanggan">
-<button class="full" id="saveTx">SIMPAN TRANSAKSI</button><button class="full secondary hidden" id="cancelEdit">BATAL EDIT</button><div class="msg hidden" id="formMsg"></div>
-</section>
-<section class="panel"><h2>Riwayat transaksi</h2><p class="muted">Menampilkan transaksi pada bulan yang dipilih.</p><div id="transactions"><p class="muted">Memuat data...</p></div></section>
-<section class="panel"><h2>Backup data</h2><p class="muted">Simpan salinan transaksi ke HP atau pulihkan dari file backup sebelumnya.</p><button class="full secondary" id="exportBtn">UNDUH BACKUP KE HP</button><label for="importFile">Pulihkan / gabungkan backup</label><input id="importFile" type="file" accept="application/json,.json"><button class="full secondary" id="importBtn">IMPOR BACKUP</button><div class="msg hidden" id="backupMsg"></div></section>
+<main>
+<header>
+<h1>PZ CUT</h1>
+<p>Dashboard Keuangan</p>
+</header>
+
+<div class="cards">
+<div class="card">
+<small>Total Pemasukan</small>
+<h2 class="green" id="income">Rp0</h2>
 </div>
-<div class="foot">PZ CUT · Data keuangan usaha</div>
+<div class="card">
+<small>Total Pengeluaran</small>
+<h2 class="red" id="expense">Rp0</h2>
+</div>
+<div class="card balance">
+<small>Saldo / Keuntungan Bersih</small>
+<h2 id="balance">Rp0</h2>
+</div>
+</div>
+
+<div class="card">
+<h3>Tambah Transaksi</h3>
+<form id="form">
+<label>Tanggal</label>
+<input type="date" id="date" required>
+
+<label>Jenis Transaksi</label>
+<select id="type">
+<option value="income">Pemasukan</option>
+<option value="expense">Pengeluaran</option>
+</select>
+
+<label>Keterangan</label>
+<input id="note" placeholder="Contoh: Cukur rambut" required>
+
+<label>Jumlah (Rp)</label>
+<input type="number" id="amount" placeholder="Contoh: 40000" min="1" required>
+
+<button type="submit">+ Simpan Transaksi</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Riwayat Transaksi</h3>
+<div class="history">
+<table>
+<thead>
+<tr>
+<th>Tanggal</th>
+<th>Keterangan</th>
+<th>Jenis</th>
+<th>Jumlah</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+<p id="empty" style="color:#888;text-align:center">Belum ada transaksi.</p>
+</div>
+
+<footer>PZ CUT • Catatan Keuangan Pribadi Usaha</footer>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
 <script>
-const firebaseConfig={apiKey:"AIzaSyBkgZN06S98rYd2pxcBLjrZ6AxsvW8XEs8",authDomain:"pz-cut.firebaseapp.com",databaseURL:"https://pz-cut-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"pz-cut",storageBucket:"pz-cut.firebasestorage.app",messagingSenderId:"406984073487",appId:"1:406984073487:web:9778730fba5310b3679e7a",measurementId:"G-3DS1WXRP7F"};
-firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database();
-const $=id=>document.getElementById(id);let currentUser=null,transactions={},editId=null,pinStage="";const OWNER="kevinandi333@gmail.com";
-const today=new Date();const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);$("date").value=localDate;$("monthFilter").value=localDate.slice(0,7);
-function showMsg(id,msg){$(id).textContent=msg;$(id).classList.remove("hidden")}
-function money(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0)}
-function showOnly(id){["loginPanel","pinPanel","app"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-$("loginBtn").onclick=async()=>{const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==OWNER){showMsg("loginMsg","Akun ini tidak diizinkan.");return}if(!password){showMsg("loginMsg","Masukkan kata sandi akun Firebase.");return}$("loginBtn").disabled=true;try{await auth.signInWithEmailAndPassword(email,password)}catch(e){showMsg("loginMsg","Tidak bisa masuk. Periksa email dan kata sandi, lalu coba lagi.")}finally{$("loginBtn").disabled=false}};
-auth.onAuthStateChanged(async user=>{if(!user){currentUser=null;showOnly("loginPanel");return}if((user.email||"").toLowerCase()!==OWNER){await auth.signOut();showMsg("loginMsg","Akun ini tidak diizinkan.");return}currentUser=user;const stored=localStorage.getItem("pzcut_finance_pin_"+user.uid);pinStage=stored?"unlock":"setup";$("pinTitle").textContent=stored?"Masukkan PIN":"Buat PIN 6 digit";$("pinDesc").textContent=stored?"Masukkan PIN perangkat ini untuk membuka dashboard.":"Buat PIN 6 digit sebagai kunci tambahan di perangkat ini."; $("pinBtn").textContent=stored?"BUKA DASHBOARD":"SIMPAN PIN";$("pinInput").value="";showOnly("pinPanel")});
-async function hashPin(pin){const bytes=new TextEncoder().encode(pin);const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("")}
-$("pinBtn").onclick=async()=>{const pin=$("pinInput").value;if(!/^\d{6}$/.test(pin)){showMsg("pinMsg","PIN harus tepat 6 angka.");return}const key="pzcut_finance_pin_"+currentUser.uid;const hash=await hashPin(pin);if(pinStage==="setup"){localStorage.setItem(key,hash);await openDashboard()}else if(hash===localStorage.getItem(key)){await openDashboard()}else showMsg("pinMsg","PIN belum cocok. Coba lagi.")};
-async function openDashboard(){showOnly("app");$("pinInput").value="";await loadTransactions()}
-async function loadTransactions(){try{const snap=await db.ref("finance/transactions").once("value");transactions=snap.val()||{};render()}catch(e){$("transactions").innerHTML='<p class="msg">Data belum dapat dibaca. Aturan keamanan Firebase perlu ditambahkan terlebih dahulu.</p>'}}
-function render(){const month=$("monthFilter").value;const list=Object.entries(transactions).map(([id,t])=>({id,...t})).filter(t=>(t.date||"").startsWith(month)).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));let inc=0,exp=0;list.forEach(t=>{if(t.type==="income")inc+=Number(t.amount)||0;else exp+=Number(t.amount)||0});$("totalIncome").textContent=money(inc);$("totalExpense").textContent=money(exp);$("netProfit").textContent=money(inc-exp);$("netProfit").className=inc-exp<0?"expense":"";$("txCount").textContent=list.length;$("transactions").innerHTML="";if(!list.length){$("transactions").innerHTML='<p class="muted">Belum ada transaksi pada bulan ini.</p>';return}list.forEach(t=>{const div=document.createElement("div");div.className="transaction";const top=document.createElement("div");top.className="tx-top";const left=document.createElement("div");const title=document.createElement("div");title.className="tx-title";title.textContent=t.category||"Transaksi";const meta=document.createElement("div");meta.className="tx-meta";meta.textContent=(t.date||"")+" · "+(t.note||"Tanpa keterangan");left.append(title,meta);const amt=document.createElement("div");amt.className="tx-amount "+(t.type==="income"?"income":"expense");amt.textContent=(t.type==="income"?"+":"−")+money(t.amount);top.append(left,amt);div.append(top);const actions=document.createElement("div");actions.className="tx-actions";const edit=document.createElement("button");edit.className="secondary";edit.textContent="EDIT";edit.onclick=()=>startEdit(t);const del=document.createElement("button");del.className="danger";del.textContent="HAPUS";del.onclick=()=>deleteTx(t.id);actions.append(edit,del);div.append(actions);$("transactions").append(div)})}
-$("monthFilter").onchange=render;
-function clearForm(){editId=null;$("type").value="income";$("date").value=localDate;$("category").selectedIndex=0;$("amount").value="";$("note").value="";$("saveTx").textContent="SIMPAN TRANSAKSI";$("cancelEdit").classList.add("hidden")}
-function startEdit(t){editId=t.id;$("type").value=t.type;$("date").value=t.date;$("category").value=t.category;$("amount").value=t.amount;$("note").value=t.note||"";$("saveTx").textContent="SIMPAN PERUBAHAN";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
-$("cancelEdit").onclick=clearForm;
-$("saveTx").onclick=async()=>{const amount=Number($("amount").value);if(!Number.isFinite(amount)||amount<=0||!$("date").value){showMsg("formMsg","Isi tanggal dan nominal yang benar.");return}const id=editId||db.ref("finance/transactions").push().key;const old=transactions[id]||{};const item={type:$("type").value,date:$("date").value,category:$("category").value,amount:Math.round(amount),note:$("note").value.trim(),createdAt:old.createdAt||Date.now(),updatedAt:Date.now()};$("saveTx").disabled=true;try{await db.ref("finance/transactions/"+id).set(item);transactions[id]=item;clearForm();$("monthFilter").value=item.date.slice(0,7);render();showMsg("formMsg","Transaksi berhasil disimpan.")}catch(e){showMsg("formMsg","Belum tersimpan. Aturan keamanan Firebase perlu diaktifkan terlebih dahulu.")}finally{$("saveTx").disabled=false}};
-async function deleteTx(id){if(!confirm("Hapus transaksi ini?"))return;try{await db.ref("finance/transactions/"+id).remove();delete transactions[id];render()}catch(e){alert("Transaksi belum bisa dihapus. Periksa aturan keamanan Firebase.")}}
-$("logoutBtn").onclick=async()=>{await auth.signOut();clearForm()};
-$("exportBtn").onclick=()=>{const payload={app:"PZ CUT Finance",version:1,exportedAt:new Date().toISOString(),transactions};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="backup-keuangan-pzcut-"+localDate+".json";a.click();URL.revokeObjectURL(url);showMsg("backupMsg","File backup diunduh. Simpan di Files atau iCloud Drive.")};
-$("importBtn").onclick=async()=>{const file=$("importFile").files[0];if(!file){showMsg("backupMsg","Pilih file backup terlebih dahulu.");return}try{const data=JSON.parse(await file.text());if(!data.transactions||typeof data.transactions!=="object")throw new Error("format");const merged={...transactions,...data.transactions};await db.ref("finance/transactions").set(merged);transactions=merged;render();showMsg("backupMsg","Backup berhasil digabungkan. Data yang ada tetap dipertahankan kecuali ID transaksi yang sama.")}catch(e){showMsg("backupMsg","File backup tidak valid atau gagal dipulihkan.")}};
+const key="pzcut_finance_data";
+let transactions=JSON.parse(localStorage.getItem(key)||"[]");
+
+const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
+const dateInput=document.getElementById("date");
+dateInput.value=new Date().toISOString().slice(0,10);
+
+function save(){
+localStorage.setItem(key,JSON.stringify(transactions));
+render();
+}
+
+function render(){
+let income=0,expense=0;
+transactions.forEach(t=>{
+if(t.type==="income")income+=t.amount;
+else expense+=t.amount;
+});
+
+document.getElementById("income").textContent=rupiah(income);
+document.getElementById("expense").textContent=rupiah(expense);
+document.getElementById("balance").textContent=rupiah(income-expense);
+
+const body=document.getElementById("history");
+body.innerHTML="";
+
+const sorted=[...transactions].sort((a,b)=>b.date.localeCompare(a.date));
+
+sorted.forEach(t=>{
+const tr=document.createElement("tr");
+const values=[
+t.date,
+t.note,
+t.type==="income"?"Masuk":"Keluar",
+(t.type==="income"?"+":"-")+rupiah(t.amount)
+];
+values.forEach((v,i)=>{
+const td=document.createElement("td");
+td.textContent=v;
+if(i===3)td.className=t.type==="income"?"green":"red";
+tr.appendChild(td);
+});
+const td=document.createElement("td");
+const btn=document.createElement("button");
+btn.textContent="Hapus";
+btn.className="delete";
+btn.onclick=()=>{
+if(confirm("Hapus transaksi ini?")){
+transactions=transactions.filter(x=>x.id!==t.id);
+save();
+}
+};
+td.appendChild(btn);
+tr.appendChild(td);
+body.appendChild(tr);
+});
+
+document.getElementById("empty").style.display=sorted.length?"none":"block";
+}
+
+document.getElementById("form").addEventListener("submit",e=>{
+e.preventDefault();
+const amount=Number(document.getElementById("amount").value);
+if(amount<=0)return;
+
+transactions.push({
+id:Date.now().toString(),
+date:dateInput.value,
+type:document.getElementById("type").value,
+note:document.getElementById("note").value.trim(),
+amount
+});
+
+save();
+e.target.reset();
+dateInput.value=new Date().toISOString().slice(0,10);
+});
+
+render();
 </script>
 </body>
 </html>
