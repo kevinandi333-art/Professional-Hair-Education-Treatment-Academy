@@ -14,6 +14,16 @@ header{text-align:center;padding:36px 14px 30px} .brand{font-size:14px;letter-sp
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}nav a{color:#3f392f;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:30px;padding:7px 12px;font-size:12px}
 ul,ol{padding-left:22px}li{padding-left:3px;margin:6px 0}.step{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:16px 0}.num{width:30px;height:30px;border-radius:50%;background:#eee5d5;display:grid;place-items:center;font-weight:bold}.step p{margin:4px 0}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft)}.faq details{border-top:1px solid var(--line);padding:13px 0}.faq summary{font-weight:bold;cursor:pointer}.faq details p{color:#555;font-size:14px}.check{list-style:none;padding:0}.check li{padding-left:28px;position:relative}.check li:before{content:"✓";position:absolute;left:2px;color:#557b5b;font-weight:bold}
 footer{text-align:center;color:#888;font-size:12px;padding:28px 10px}a{color:#755b2e}.top{display:inline-block;margin-top:12px;color:#6d572f;text-decoration:none;font-size:13px}
+
+.contact-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 5px 18px #21180a08}
+.question-list{display:grid;gap:9px;margin:16px 0}
+.question-btn{width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.45;cursor:pointer}
+.question-btn:hover{border-color:var(--gold);background:#f7f1e7}
+.custom-question{width:100%;min-height:105px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.wa-btn{display:block;width:100%;border:0;border-radius:12px;background:#218c52;color:#fff;text-align:center;text-decoration:none;font-weight:bold;padding:14px 16px;margin-top:12px;cursor:pointer;font:inherit;font-weight:bold}
+.contact-note{font-size:12px;color:var(--muted);margin-top:9px}
+@media(min-width:700px){.contact-box{padding:28px 32px}}
+
 @media(min-width:700px){.panel{padding:28px 32px}.wrap{padding-top:30px}} 
 </style>
 </head>
@@ -164,6 +174,28 @@ footer{text-align:center;color:#888;font-size:12px;padding:28px 10px}a{color:#75
 <details><summary>Apakah masker atau serum wajib?</summary><p>Tidak semua orang membutuhkan produk yang sama. Pilih perawatan sesuai kondisi rambut dan petunjuk treatment. Produk tambahan tidak otomatis memperpanjang hasil.</p></details>
 </section>
 
+
+<section class="contact-box" id="tanya-pzcut">
+<h2>Masih ada yang ingin ditanyakan?</h2>
+<p>Pilih salah satu pertanyaan di bawah ini, atau tulis pertanyaanmu sendiri. Kami siap membantu menjelaskan.</p>
+<div class="question-list" aria-label="Pertanyaan yang bisa dipilih">
+<button class="question-btn" type="button" data-question="Apakah kondisi rambut saya cocok untuk treatment keratin?">1. Apakah rambut saya cocok untuk keratin?</button>
+<button class="question-btn" type="button" data-question="Berapa lama hasil treatment keratin bisa bertahan?">2. Berapa lama hasil keratin bisa bertahan?</button>
+<button class="question-btn" type="button" data-question="Kapan saya boleh keramas setelah treatment keratin?">3. Kapan saya boleh keramas setelah keratin?</button>
+<button class="question-btn" type="button" data-question="Setelah keratin, apakah rambut boleh diikat atau dijepit?">4. Apakah rambut boleh diikat atau dijepit?</button>
+<button class="question-btn" type="button" data-question="Shampoo seperti apa yang sebaiknya saya gunakan setelah keratin?">5. Shampoo apa yang sebaiknya digunakan?</button>
+<button class="question-btn" type="button" data-question="Apakah saya boleh menggunakan hair dryer atau catokan setelah keratin?">6. Bolehkah memakai hair dryer atau catokan?</button>
+<button class="question-btn" type="button" data-question="Kapan saya boleh mewarnai atau melakukan bleaching setelah keratin?">7. Kapan boleh mewarnai atau bleaching?</button>
+<button class="question-btn" type="button" data-question="Apakah setelah keratin saya boleh berenang atau terkena air laut?">8. Bolehkah berenang setelah keratin?</button>
+<button class="question-btn" type="button" data-question="Bagaimana jika rambut saya terasa kering, kasar, atau mudah patah setelah keratin?">9. Bagaimana jika rambut terasa kering atau mudah patah?</button>
+</div>
+<p><strong>Belum menemukan pertanyaan yang kamu cari?</strong></p>
+<label for="customQuestion" class="small">Tulis pertanyaanmu sendiri di sini:</label>
+<textarea class="custom-question" id="customQuestion" placeholder="Contoh: Rambut saya pernah diwarnai, apakah masih bisa treatment keratin?"></textarea>
+<button class="wa-btn" id="sendCustomQuestion" type="button">Tanya via WhatsApp PZ CUT</button>
+<p class="contact-note">WhatsApp akan terbuka dengan pesan yang sudah terisi. Periksa kembali, lalu tekan Kirim di WhatsApp.</p>
+</section>
+
 <section class="panel">
 <h2>10. Checklist sederhana setelah keratin</h2>
 <ul class="check">
@@ -201,5 +233,33 @@ footer{text-align:center;color:#888;font-size:12px;padding:28px 10px}a{color:#75
 <footer>© PZ CUT<br>Materi edukasi pelanggan</footer>
 <a class="top" href="#top">↑ Kembali ke atas</a>
 </main>
+
+<script>
+(function(){
+  const phone = "62895395037204";
+  function openWhatsApp(question){
+    const message = "Halo PZ CUT, saya ingin bertanya seputar treatment keratin.\n\n" + question;
+    const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener");
+  }
+  document.querySelectorAll("[data-question]").forEach(function(button){
+    button.addEventListener("click", function(){
+      openWhatsApp(button.getAttribute("data-question"));
+    });
+  });
+  const customButton = document.getElementById("sendCustomQuestion");
+  const customInput = document.getElementById("customQuestion");
+  customButton.addEventListener("click", function(){
+    const question = customInput.value.trim();
+    if(!question){
+      customInput.focus();
+      customInput.placeholder = "Silakan tulis pertanyaanmu terlebih dahulu.";
+      return;
+    }
+    openWhatsApp(question);
+  });
+})();
+</script>
+
 </body>
 </html>
