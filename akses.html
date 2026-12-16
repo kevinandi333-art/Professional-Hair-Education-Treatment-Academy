@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8fc">
+  <meta name="description" content="PIZZCUT BARBERHOME — hubungi WhatsApp atau booking online.">
+  <title>PIZZCUT BARBERHOME</title>
+  <style>
+    :root{--ink:#211d25;--muted:#77717d;--purple:#c77ae8;--pale:#f3e8fa;--paper:#fff;--bg:#faf9fc}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 90% 4%,#f1e3fa 0,transparent 230px),radial-gradient(circle at 0 95%,#f5eafa 0,transparent 220px),var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+    main{width:min(100%,460px);background:var(--paper);border:1px solid #eee9f2;border-radius:28px;padding:34px 24px 28px;text-align:center;box-shadow:0 18px 55px rgba(35,22,45,.07)}
+    .logo{display:block;width:min(100%,230px);height:230px;object-fit:contain;margin:0 auto 18px}
+    h1{font-size:clamp(25px,7vw,32px);letter-spacing:.035em;line-height:1.2;margin:0;font-weight:800}
+    .accent{width:76px;height:5px;border-radius:8px;background:var(--purple);margin:20px auto 34px}
+    .actions{display:grid;gap:14px}
+    a.button{min-height:64px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:17px;text-decoration:none;font-weight:750;font-size:15px;letter-spacing:.025em;padding:16px}
+    .whatsapp{background:var(--ink);color:#fff}
+    .booking{background:var(--pale);color:#523266;border:1px solid #e8d5f2}
+    .symbol{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;background:#fff;color:#26212b;font-weight:800;font-size:15px}
+    footer{margin-top:34px;color:#958d9b;font-size:12px;letter-spacing:.04em}
+    a:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
+    @media(min-width:600px){main{padding:42px 36px 32px}.logo{width:250px;height:250px}}
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="pizzcut-logo.jpg" alt="Logo PIZZCUT BARBERHOME">
+    <h1>PIZZCUT BARBERHOME</h1>
+    <div class="accent" aria-hidden="true"></div>
+    <nav class="actions" aria-label="Kontak dan booking">
+      <a class="button whatsapp" href="https://wa.me/62895395037204" target="_blank" rel="noopener">
+        <span class="symbol" aria-hidden="true">W</span>
+        HUBUNGI WHATSAPP
+      </a>
+      <a class="button booking" href="https://tinyurl.com/PZCUTBooking" target="_blank" rel="noopener">
+        <span class="symbol" aria-hidden="true">✓</span>
+        BOOKING ONLINE
+      </a>
+    </nav>
+    <footer>PIZZCUT BARBERHOME</footer>
+  </main>
+</body>
+</html>
