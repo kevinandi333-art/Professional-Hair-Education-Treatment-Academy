@@ -11,7 +11,7 @@
     *{box-sizing:border-box}
     body{margin:0;min-height:100vh;background:radial-gradient(circle at 90% 4%,#f1e3fa 0,transparent 230px),radial-gradient(circle at 0 95%,#f5eafa 0,transparent 220px),var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
     main{width:min(100%,460px);background:var(--paper);border:1px solid #eee9f2;border-radius:28px;padding:34px 24px 28px;text-align:center;box-shadow:0 18px 55px rgba(35,22,45,.07)}
-    .logo{display:block;width:min(100%,230px);height:230px;object-fit:contain;margin:0 auto 18px}
+    .logo-wrap{position:relative;width:260px;height:260px;max-width:100%;overflow:hidden;margin:0 auto 18px;border:0;background:transparent}\n    .logo{position:absolute;display:block;width:540px;max-width:none;height:auto;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;border:0;box-shadow:none}
     h1{font-size:clamp(25px,7vw,32px);letter-spacing:.035em;line-height:1.2;margin:0;font-weight:800}
     .accent{width:76px;height:5px;border-radius:8px;background:var(--purple);margin:20px auto 34px}
     .actions{display:grid;gap:14px}
@@ -21,12 +21,12 @@
     .symbol{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;background:#fff;color:#26212b;font-weight:800;font-size:15px}
     footer{margin-top:34px;color:#958d9b;font-size:12px;letter-spacing:.04em}
     a:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
-    @media(min-width:600px){main{padding:42px 36px 32px}.logo{width:250px;height:250px}}
+    @media(min-width:600px){main{padding:42px 36px 32px}.logo-wrap{width:280px;height:280px}.logo{width:580px}}
   </style>
 </head>
 <body>
   <main>
-    <img class="logo" src="IMG_5354.png" alt="Logo PIZZCUT BARBERHOME">
+    <div class="logo-wrap"><img class="logo" src="IMG_5354.png" alt="Logo PIZZCUT BARBERHOME"></div>
     <h1>PIZZCUT BARBERHOME</h1>
     <div class="accent" aria-hidden="true"></div>
     <nav class="actions" aria-label="Kontak dan booking">
